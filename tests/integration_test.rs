@@ -17,17 +17,33 @@ fn build_minimal_ig() {
     }
 
     let bin = env!("CARGO_BIN_EXE_sazare-ig");
-    let status = Command::new(bin)
+    let output = Command::new(bin)
         .arg("build")
         .arg(&work_dir)
-        .status()
+        .output()
         .expect("failed to run sazare-ig");
 
-    assert!(status.success(), "sazare-ig build exited with {status}");
+    assert!(output.status.success(), "sazare-ig build exited with {}", output.status);
     assert!(output_dir.exists(), "output/ directory was not created");
     assert!(
         output_dir.join("index.html").exists(),
         "index.html not found in output"
+    );
+
+    // Check that validation found errors for the bad example patient
+    // (missing required name and birthDate from MyPatient profile)
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let all_output = format!("{}{}", stdout, stderr);
+    assert!(
+        all_output.contains("Required element") && all_output.contains("name"),
+        "Expected validation error for missing 'name' in bad example patient.\nstdout:\n{}\nstderr:\n{}",
+        stdout, stderr
+    );
+    assert!(
+        all_output.contains("Required element") && all_output.contains("birthDate"),
+        "Expected validation error for missing 'birthDate' in bad example patient.\nstdout:\n{}\nstderr:\n{}",
+        stdout, stderr
     );
 }
 

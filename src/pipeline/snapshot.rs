@@ -17,13 +17,21 @@ fn merge_element(snapshot: &mut Value, differential: &Value) {
     let override_fields = [
         "min", "max", "short", "definition", "comment", "requirements",
         "mustSupport", "isModifier", "isSummary", "binding",
-        "type", "fixed", "pattern", "example", "minValue", "maxValue",
-        "maxLength", "constraint",
+        "type", "example", "minValue", "maxValue",
+        "maxLength", "constraint", "slicing", "sliceName",
     ];
 
     for field in &override_fields {
         if let Some(value) = diff_obj.get(*field) {
             snap_obj.insert(field.to_string(), value.clone());
+        }
+    }
+
+    // Handle polymorphic fixed[x] and pattern[x] fields (e.g. fixedCode,
+    // fixedUri, patternCodeableConcept, patternCode, etc.)
+    for (key, value) in diff_obj {
+        if key.starts_with("fixed") || key.starts_with("pattern") {
+            snap_obj.insert(key.clone(), value.clone());
         }
     }
 }

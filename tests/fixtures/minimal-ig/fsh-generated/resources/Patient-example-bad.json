@@ -1,0 +1,10 @@
+{
+  "resourceType": "Patient",
+  "id": "example-bad",
+  "meta": {
+    "profile": [
+      "http://example.org/fhir/StructureDefinition/MyPatient"
+    ]
+  },
+  "gender": "male"
+}

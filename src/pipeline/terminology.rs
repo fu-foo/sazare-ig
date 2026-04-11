@@ -142,6 +142,13 @@ impl TerminologyService {
         })
     }
 
+    /// Check if a code is valid in a ValueSet, matching any system (for bare code elements)
+    pub fn code_in_valueset_any_system(&self, valueset_url: &str, code: &str) -> Option<bool> {
+        self.valueset_codes.get(valueset_url).map(|codes| {
+            codes.iter().any(|(_, c)| c == code)
+        })
+    }
+
     /// Check if a ValueSet URL is known (has been expanded)
     pub fn has_valueset(&self, url: &str) -> bool {
         self.valueset_codes.contains_key(url)

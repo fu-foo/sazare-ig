@@ -22,6 +22,14 @@
         },
         "name": "MyConditionCodes",
         "description": "Example condition codes"
+      },
+      {
+        "reference": {
+          "reference": "Patient/example-bad"
+        },
+        "name": "Bad Example Patient",
+        "description": "An invalid patient example for testing",
+        "exampleCanonical": "http://example.org/fhir/StructureDefinition/MyPatient"
       }
     ]
   }
