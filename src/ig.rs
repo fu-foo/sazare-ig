@@ -1,7 +1,7 @@
 use crate::config::Config;
 use crate::error::Result;
 use serde_json::Value;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 /// Represents a loaded IG project
@@ -11,7 +11,7 @@ pub struct IgProject {
     pub config: Config,
     pub ig_resource: Option<Value>,
     pub resources: HashMap<String, Vec<Value>>,
-    /// Example resources (detected by ID containing "example")
+    /// Example resources (detected via IG definition or ID containing "example")
     pub examples: Vec<Value>,
     pub pages: Vec<PageContent>,
     /// intro/notes markdown keyed by "{ResourceType}-{id}"
@@ -46,6 +46,9 @@ impl IgProject {
         let mut examples: Vec<Value> = Vec::new();
 
         // Load FHIR resources from fsh-generated/resources/
+        // Two-phase approach: first collect all parsed resources and find the IG,
+        // then classify non-IG resources as examples vs conformance.
+        let mut all_resources: Vec<(String, Value)> = Vec::new();
         if resources_dir.exists() {
             for entry in std::fs::read_dir(&resources_dir)
                 .map_err(|e| crate::error::Error::Io(e))?
@@ -71,16 +74,49 @@ impl IgProject {
                 if resource_type == "ImplementationGuide" {
                     ig_resource = Some(value);
                 } else {
-                    // Detect example resources by ID containing "example"
-                    let id = value.get("id").and_then(|v| v.as_str()).unwrap_or("");
-                    let is_example = id.contains("example");
-
-                    if is_example {
-                        examples.push(value);
-                    } else {
-                        resources.entry(resource_type).or_default().push(value);
-                    }
+                    all_resources.push((resource_type, value));
                 }
+            }
+        }
+
+        // Build a set of example resource references from the IG definition.
+        // Entries with exampleCanonical or exampleBoolean: true are examples.
+        let example_refs: HashSet<String> = ig_resource
+            .as_ref()
+            .and_then(|ig| ig.get("definition"))
+            .and_then(|def| def.get("resource"))
+            .and_then(|res| res.as_array())
+            .map(|arr| {
+                arr.iter()
+                    .filter(|entry| {
+                        entry.get("exampleCanonical").is_some()
+                            || entry
+                                .get("exampleBoolean")
+                                .and_then(|v| v.as_bool())
+                                .unwrap_or(false)
+                    })
+                    .filter_map(|entry| {
+                        entry
+                            .get("reference")
+                            .and_then(|r| r.get("reference"))
+                            .and_then(|v| v.as_str())
+                            .map(|s| s.to_string())
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+
+        // Classify resources: check IG definition first, fall back to ID containing "example"
+        for (resource_type, value) in all_resources {
+            let id = value.get("id").and_then(|v| v.as_str()).unwrap_or("");
+            let ref_string = format!("{}/{}", resource_type, id);
+            let is_example =
+                example_refs.contains(&ref_string) || id.contains("example");
+
+            if is_example {
+                examples.push(value);
+            } else {
+                resources.entry(resource_type).or_default().push(value);
             }
         }
 
