@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}{{ ig_title }}{% endblock %}
+{% block content %}
+<h2>{{ ig_title }}</h2>
+<p>Version: {{ ig_version }} | <a href="{{ ig_url }}">{{ ig_url }}</a></p>
+
+{% if profiles | length > 0 %}
+<h3>{{ labels.profiles }}</h3>
+<table>
+  <thead><tr><th>{{ labels.th_name }}</th><th>{{ labels.th_url }}</th></tr></thead>
+  <tbody>
+  {% for p in profiles %}
+    <tr>
+      <td><a href="{{ p.filename }}">{{ p.title }}</a></td>
+      <td>{{ p.url }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if extensions | length > 0 %}
+<h3>{{ labels.extensions }}</h3>
+<table>
+  <thead><tr><th>{{ labels.th_name }}</th><th>{{ labels.th_url }}</th></tr></thead>
+  <tbody>
+  {% for e in extensions %}
+    <tr>
+      <td><a href="{{ e.filename }}">{{ e.title }}</a></td>
+      <td>{{ e.url }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if valuesets | length > 0 %}
+<h3>{{ labels.valuesets }}</h3>
+<table>
+  <thead><tr><th>{{ labels.th_name }}</th><th>{{ labels.th_url }}</th></tr></thead>
+  <tbody>
+  {% for v in valuesets %}
+    <tr>
+      <td><a href="{{ v.filename }}">{{ v.title }}</a></td>
+      <td>{{ v.url }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if codesystems | length > 0 %}
+<h3>{{ labels.codesystems }}</h3>
+<table>
+  <thead><tr><th>{{ labels.th_name }}</th><th>{{ labels.th_url }}</th></tr></thead>
+  <tbody>
+  {% for c in codesystems %}
+    <tr>
+      <td><a href="{{ c.filename }}">{{ c.title }}</a></td>
+      <td>{{ c.url }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if searchparameters | length > 0 %}
+<h3>{{ labels.searchparameters }}</h3>
+<table>
+  <thead><tr><th>{{ labels.th_name }}</th><th>Base</th><th>Type</th><th>Code</th></tr></thead>
+  <tbody>
+  {% for sp in searchparameters %}
+    <tr>
+      <td><a href="{{ sp.filename }}">{{ sp.title }}</a></td>
+      <td>{{ sp.base }}</td>
+      <td>{{ sp.sp_type }}</td>
+      <td><code>{{ sp.code }}</code></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if examples | length > 0 %}
+<h3>{{ labels.examples }}</h3>
+<table>
+  <thead><tr><th>{{ labels.th_type }}</th><th>{{ labels.th_name }}</th></tr></thead>
+  <tbody>
+  {% for ex in examples %}
+    <tr>
+      <td>{{ ex.resource_type }}</td>
+      <td><a href="{{ ex.filename }}">{{ ex.title }}</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if other_resources | length > 0 %}
+<h3>{{ labels.other_resources }}</h3>
+<table>
+  <thead><tr><th>{{ labels.th_type }}</th><th>{{ labels.th_name }}</th></tr></thead>
+  <tbody>
+  {% for r in other_resources %}
+    <tr>
+      <td>{{ r.resource_type }}</td>
+      <td><a href="{{ r.filename }}">{{ r.title }}</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if pages | length > 0 %}
+<h3>{{ labels.pages }}</h3>
+<ul>
+  {% for page in pages %}
+    <li><a href="{{ page.filename }}.html">{{ page.title }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

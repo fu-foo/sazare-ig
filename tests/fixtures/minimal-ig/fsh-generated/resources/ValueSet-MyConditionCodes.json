@@ -1,0 +1,31 @@
+{
+  "resourceType": "ValueSet",
+  "id": "MyConditionCodes",
+  "url": "http://example.org/fhir/ValueSet/MyConditionCodes",
+  "version": "0.1.0",
+  "name": "MyConditionCodes",
+  "title": "My Condition Codes",
+  "status": "draft",
+  "description": "Example value set with a few condition codes for demonstration.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://example.org/fhir/CodeSystem/condition-codes",
+        "concept": [
+          {
+            "code": "headache",
+            "display": "Headache"
+          },
+          {
+            "code": "fever",
+            "display": "Fever"
+          },
+          {
+            "code": "cough",
+            "display": "Cough"
+          }
+        ]
+      }
+    ]
+  }
+}

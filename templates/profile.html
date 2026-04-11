@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - {{ ig_title }}{% endblock %}
+{% block content %}
+<h2>{{ title }}</h2>
+<p>
+  <span class="badge {% if status == "active" %}badge-active{% else %}badge-draft{% endif %}">{{ status }}</span>
+  {{ resource_type }}
+</p>
+{% if url %}<p>URL: <code>{{ url }}</code></p>{% endif %}
+
+{{ sd_meta | safe }}
+
+<nav class="page-toc">
+  {% if intro %}<a href="#introduction">{{ labels.introduction }}</a>{% endif %}
+  {% if sd_context %}<a href="#context">{{ labels.context }}</a>{% endif %}
+  {% if sd_snapshot %}<a href="#snapshot">{{ labels.snapshot }}</a>{% endif %}
+  {% if sd_differential %}<a href="#differential">{{ labels.differential }}</a>{% endif %}
+  {% if sd_bindings %}<a href="#bindings">{{ labels.bindings }}</a>{% endif %}
+  {% if sd_constraints %}<a href="#constraints">{{ labels.constraints }}</a>{% endif %}
+  {% if sd_examples is defined and sd_examples | length > 0 %}<a href="#examples">{{ labels.examples }}</a>{% endif %}
+  {% if notes %}<a href="#notes">{{ labels.notes }}</a>{% endif %}
+  <a href="#json">{{ labels.json }}</a>
+</nav>
+
+{% if intro %}
+<section id="introduction">
+<h3>{{ labels.introduction }}</h3>
+{{ intro | safe }}
+</section>
+{% endif %}
+
+{% if sd_context %}
+<section id="context">
+<h3>{{ labels.context }}</h3>
+{{ sd_context | safe }}
+</section>
+{% endif %}
+
+{% if sd_description %}
+<p>{{ sd_description }}</p>
+{% endif %}
+
+{% if sd_snapshot %}
+<section id="snapshot">
+<h3>{{ labels.snapshot }}</h3>
+<p class="section-hint">{{ labels.snapshot_hint }}</p>
+{{ sd_snapshot | safe }}
+</section>
+{% endif %}
+
+{% if sd_differential %}
+<section id="differential">
+<h3>{{ labels.differential }}</h3>
+<p class="section-hint">{{ labels.differential_hint }}</p>
+{{ sd_differential | safe }}
+</section>
+{% endif %}
+
+{% if sd_bindings %}
+<section id="bindings">
+<h3>{{ labels.bindings }}</h3>
+{{ sd_bindings | safe }}
+</section>
+{% endif %}
+
+{% if sd_constraints %}
+<section id="constraints">
+<h3>{{ labels.constraints }}</h3>
+{{ sd_constraints | safe }}
+</section>
+{% endif %}
+
+{% if sd_examples is defined and sd_examples | length > 0 %}
+<section id="examples">
+<h3>{{ labels.examples }}</h3>
+<ul>
+{% for ex in sd_examples %}
+  <li><a href="{{ ex.filename }}">{{ ex.title }}</a> ({{ ex.resource_type }})</li>
+{% endfor %}
+</ul>
+</section>
+{% endif %}
+
+{% if notes %}
+<section id="notes">
+<h3>{{ labels.notes }}</h3>
+{{ notes | safe }}
+</section>
+{% endif %}
+
+<section id="json">
+<h3>{{ labels.json }}</h3>
+<pre><code>{{ json_content }}</code></pre>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+[package]
+name = "sazare-ig"
+version = "0.1.0"
+edition = "2024"
+description = "A lightweight FHIR Implementation Guide build tool"
+
+[dependencies]
+# CLI
+clap = { version = "4", features = ["derive"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+
+# HTTP (package registry, terminology server)
+reqwest = { version = "0.12", features = ["blocking", "json"] }
+
+# Template engine
+tera = "1"
+
+# Packaging
+tar = "0.4"
+flate2 = "1.0"
+
+# Markdown
+pulldown-cmark = "0.12"
+
+# Date/time
+chrono = "0.4"
+
+# Error handling & logging
+thiserror = "2.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+tempfile = "3"

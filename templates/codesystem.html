@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - {{ ig_title }}{% endblock %}
+{% block content %}
+<h2>{{ title }}</h2>
+<p>
+  <span class="badge {% if status == "active" %}badge-active{% else %}badge-draft{% endif %}">{{ status }}</span>
+  CodeSystem
+</p>
+
+{% if url %}<p>URL: <code>{{ url }}</code></p>{% endif %}
+
+{% if intro %}
+<div class="intro">
+{{ intro | safe }}
+</div>
+{% endif %}
+
+{% if description %}<p>{{ description }}</p>{% endif %}
+
+{{ narrative | safe }}
+
+{% if notes %}
+<h3>{{ labels.notes }}</h3>
+<div class="notes">
+{{ notes | safe }}
+</div>
+{% endif %}
+
+<h3>{{ labels.json }}</h3>
+<pre><code>{{ json_content }}</code></pre>
+{% endblock %}

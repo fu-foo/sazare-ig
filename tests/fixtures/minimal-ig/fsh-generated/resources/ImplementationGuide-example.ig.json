@@ -1,0 +1,28 @@
+{
+  "resourceType": "ImplementationGuide",
+  "id": "example.ig",
+  "url": "http://example.org/fhir/ig/example",
+  "version": "0.1.0",
+  "name": "ExampleIG",
+  "title": "Example Implementation Guide",
+  "status": "draft",
+  "fhirVersion": ["4.0.1"],
+  "definition": {
+    "resource": [
+      {
+        "reference": {
+          "reference": "StructureDefinition/MyPatient"
+        },
+        "name": "MyPatient",
+        "description": "A simple patient profile for demonstration"
+      },
+      {
+        "reference": {
+          "reference": "ValueSet/MyConditionCodes"
+        },
+        "name": "MyConditionCodes",
+        "description": "Example condition codes"
+      }
+    ]
+  }
+}
