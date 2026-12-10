@@ -203,12 +203,12 @@ fn render_index(
     let valuesets: Vec<_> = project
         .resources_of_type("ValueSet")
         .iter()
-        .map(|r| resource_summary(r))
+        .map(resource_summary)
         .collect();
     let codesystems: Vec<_> = project
         .resources_of_type("CodeSystem")
         .iter()
-        .map(|r| resource_summary(r))
+        .map(resource_summary)
         .collect();
 
     // SearchParameter summaries with extra fields
@@ -495,24 +495,24 @@ fn load_link_references_cached(project: &IgProject) -> String {
     if let Ok(entries) = std::fs::read_dir(&includes_dir) {
         for entry in entries.flatten() {
             let path = entry.path();
-            if path.extension().and_then(|s| s.to_str()) == Some("md") {
-                if let Ok(content) = std::fs::read_to_string(&path) {
-                    let mut in_comment = false;
-                    for line in content.lines() {
-                        let trimmed = line.trim();
-                        if trimmed.contains("<!--") {
-                            in_comment = true;
+            if path.extension().and_then(|s| s.to_str()) == Some("md")
+                && let Ok(content) = std::fs::read_to_string(&path)
+            {
+                let mut in_comment = false;
+                for line in content.lines() {
+                    let trimmed = line.trim();
+                    if trimmed.contains("<!--") {
+                        in_comment = true;
+                    }
+                    if in_comment {
+                        if trimmed.contains("-->") {
+                            in_comment = false;
                         }
-                        if in_comment {
-                            if trimmed.contains("-->") {
-                                in_comment = false;
-                            }
-                            continue;
-                        }
-                        if trimmed.starts_with('[') && trimmed.contains("]:") {
-                            references.push_str(trimmed);
-                            references.push('\n');
-                        }
+                        continue;
+                    }
+                    if trimmed.starts_with('[') && trimmed.contains("]:") {
+                        references.push_str(trimmed);
+                        references.push('\n');
                     }
                 }
             }

@@ -50,20 +50,17 @@ impl IgProject {
         // then classify non-IG resources as examples vs conformance.
         let mut all_resources: Vec<(String, Value)> = Vec::new();
         if resources_dir.exists() {
-            for entry in
-                std::fs::read_dir(&resources_dir).map_err(|e| crate::error::Error::Io(e))?
-            {
-                let entry = entry.map_err(|e| crate::error::Error::Io(e))?;
+            for entry in std::fs::read_dir(&resources_dir).map_err(crate::error::Error::Io)? {
+                let entry = entry.map_err(crate::error::Error::Io)?;
                 let path = entry.path();
 
                 if path.extension().and_then(|s| s.to_str()) != Some("json") {
                     continue;
                 }
 
-                let content =
-                    std::fs::read_to_string(&path).map_err(|e| crate::error::Error::Io(e))?;
+                let content = std::fs::read_to_string(&path).map_err(crate::error::Error::Io)?;
                 let value: Value =
-                    serde_json::from_str(&content).map_err(|e| crate::error::Error::Json(e))?;
+                    serde_json::from_str(&content).map_err(crate::error::Error::Json)?;
 
                 let resource_type = value
                     .get("resourceType")
@@ -128,10 +125,8 @@ impl IgProject {
         // Load page content from input/pagecontent/
         let mut pages = Vec::new();
         if pagecontent_dir.exists() {
-            for entry in
-                std::fs::read_dir(&pagecontent_dir).map_err(|e| crate::error::Error::Io(e))?
-            {
-                let entry = entry.map_err(|e| crate::error::Error::Io(e))?;
+            for entry in std::fs::read_dir(&pagecontent_dir).map_err(crate::error::Error::Io)? {
+                let entry = entry.map_err(crate::error::Error::Io)?;
                 let path = entry.path();
 
                 if path.extension().and_then(|s| s.to_str()) != Some("md") {
@@ -139,7 +134,7 @@ impl IgProject {
                 }
 
                 let raw_content =
-                    std::fs::read_to_string(&path).map_err(|e| crate::error::Error::Io(e))?;
+                    std::fs::read_to_string(&path).map_err(crate::error::Error::Io)?;
 
                 // Strip IG Publisher Liquid template tags ({% include ... %})
                 let mut content: String = raw_content
@@ -311,26 +306,26 @@ fn load_link_references(root: &Path) -> String {
     if let Ok(entries) = std::fs::read_dir(&includes_dir) {
         for entry in entries.flatten() {
             let path = entry.path();
-            if path.extension().and_then(|s| s.to_str()) == Some("md") {
-                if let Ok(content) = std::fs::read_to_string(&path) {
-                    // Only include lines that look like link reference definitions: [label]: url
-                    // Skip lines inside HTML comments (<!-- ... -->)
-                    let mut in_comment = false;
-                    for line in content.lines() {
-                        let trimmed = line.trim();
-                        if trimmed.contains("<!--") {
-                            in_comment = true;
+            if path.extension().and_then(|s| s.to_str()) == Some("md")
+                && let Ok(content) = std::fs::read_to_string(&path)
+            {
+                // Only include lines that look like link reference definitions: [label]: url
+                // Skip lines inside HTML comments (<!-- ... -->)
+                let mut in_comment = false;
+                for line in content.lines() {
+                    let trimmed = line.trim();
+                    if trimmed.contains("<!--") {
+                        in_comment = true;
+                    }
+                    if in_comment {
+                        if trimmed.contains("-->") {
+                            in_comment = false;
                         }
-                        if in_comment {
-                            if trimmed.contains("-->") {
-                                in_comment = false;
-                            }
-                            continue;
-                        }
-                        if trimmed.starts_with('[') && trimmed.contains("]:") {
-                            references.push_str(trimmed);
-                            references.push('\n');
-                        }
+                        continue;
+                    }
+                    if trimmed.starts_with('[') && trimmed.contains("]:") {
+                        references.push_str(trimmed);
+                        references.push('\n');
                     }
                 }
             }

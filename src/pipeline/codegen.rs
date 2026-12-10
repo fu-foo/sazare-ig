@@ -134,7 +134,7 @@ impl SchemaGenerator {
 
         writeln!(out).unwrap();
         writeln!(out, "export const {}Schema = z.object({{", self.name).unwrap();
-        write!(out, "  resourceType: z.literal(\"{}\"),\n", &resource_type).unwrap();
+        writeln!(out, "  resourceType: z.literal(\"{}\"),", resource_type).unwrap();
         write!(out, "{}", body).unwrap();
         writeln!(out, "}}).passthrough();").unwrap();
         writeln!(out).unwrap();
@@ -406,10 +406,11 @@ impl SchemaGenerator {
 
         for e in &self.snapshot {
             let path = e.get("path").and_then(|v| v.as_str()).unwrap_or("");
-            if let Some(rest) = path.strip_prefix(&prefix) {
-                if !rest.contains('.') && seen.insert(path.to_string()) {
-                    paths.push(path.to_string());
-                }
+            if let Some(rest) = path.strip_prefix(&prefix)
+                && !rest.contains('.')
+                && seen.insert(path.to_string())
+            {
+                paths.push(path.to_string());
             }
         }
         paths

@@ -193,14 +193,13 @@ fn generate_snapshot_with_local(
         // never merged into the base slicing element.
         let is_slice = diff_id.contains(':');
 
-        if !is_slice {
-            if let Some(snapshot_elem) = snapshot_elements
+        if !is_slice
+            && let Some(snapshot_elem) = snapshot_elements
                 .iter_mut()
                 .find(|e| e.get("path").and_then(|v| v.as_str()) == Some(diff_path))
-            {
-                merge_element(snapshot_elem, diff_elem);
-                continue;
-            }
+        {
+            merge_element(snapshot_elem, diff_elem);
+            continue;
         }
 
         // New element or slice definition — insert into snapshot
@@ -310,10 +309,10 @@ fn expand_from_datatype(
         let base_fields = ["min", "max", "type", "short", "definition"];
         if let Some(base_obj) = base.as_object() {
             for field in &base_fields {
-                if !obj.contains_key(*field) {
-                    if let Some(val) = base_obj.get(*field) {
-                        obj.insert(field.to_string(), val.clone());
-                    }
+                if !obj.contains_key(*field)
+                    && let Some(val) = base_obj.get(*field)
+                {
+                    obj.insert(field.to_string(), val.clone());
                 }
             }
         }
@@ -342,10 +341,10 @@ fn topological_sort(
         visited[idx] = true;
 
         // Visit base first if it's in the IG
-        if let Some(base_url) = sds[idx].get("baseDefinition").and_then(|v| v.as_str()) {
-            if let Some(&base_idx) = url_map.get(base_url) {
-                visit(base_idx, sds, url_map, visited, order);
-            }
+        if let Some(base_url) = sds[idx].get("baseDefinition").and_then(|v| v.as_str())
+            && let Some(&base_idx) = url_map.get(base_url)
+        {
+            visit(base_idx, sds, url_map, visited, order);
         }
 
         order.push(idx);

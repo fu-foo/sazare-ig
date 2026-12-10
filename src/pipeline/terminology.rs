@@ -18,6 +18,12 @@ pub struct Concept {
     pub definition: String,
 }
 
+impl Default for TerminologyService {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl TerminologyService {
     pub fn new() -> Self {
         Self {

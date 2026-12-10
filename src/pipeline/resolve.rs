@@ -58,10 +58,11 @@ impl ResolvedPackage {
                 .and_then(|v| v.as_str())
                 .unwrap_or("");
             let entry_url = entry.get("url").and_then(|v| v.as_str()).unwrap_or("");
-            if rt == "StructureDefinition" && entry_url == url {
-                if let Some(filename) = entry.get("filename").and_then(|v| v.as_str()) {
-                    return self.load_resource(filename).map(Some);
-                }
+            if rt == "StructureDefinition"
+                && entry_url == url
+                && let Some(filename) = entry.get("filename").and_then(|v| v.as_str())
+            {
+                return self.load_resource(filename).map(Some);
             }
         }
         Ok(None)
@@ -125,17 +126,17 @@ pub fn resolve_all(project: &crate::ig::IgProject) -> Result<Vec<ResolvedPackage
     let mut packages = Vec::new();
 
     // Look for dependsOn in the ImplementationGuide resource
-    if let Some(ig) = &project.ig_resource {
-        if let Some(depends_on) = ig.get("dependsOn").and_then(|d| d.as_array()) {
-            for dep in depends_on {
-                let package_id = dep.get("packageId").and_then(|v| v.as_str());
-                let version = dep.get("version").and_then(|v| v.as_str());
+    if let Some(ig) = &project.ig_resource
+        && let Some(depends_on) = ig.get("dependsOn").and_then(|d| d.as_array())
+    {
+        for dep in depends_on {
+            let package_id = dep.get("packageId").and_then(|v| v.as_str());
+            let version = dep.get("version").and_then(|v| v.as_str());
 
-                if let (Some(name), Some(ver)) = (package_id, version) {
-                    match resolve_package(name, ver) {
-                        Ok(pkg) => packages.push(pkg),
-                        Err(e) => tracing::warn!("Failed to resolve {}@{}: {}", name, ver, e),
-                    }
+            if let (Some(name), Some(ver)) = (package_id, version) {
+                match resolve_package(name, ver) {
+                    Ok(pkg) => packages.push(pkg),
+                    Err(e) => tracing::warn!("Failed to resolve {}@{}: {}", name, ver, e),
                 }
             }
         }

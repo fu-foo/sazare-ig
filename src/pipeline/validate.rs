@@ -109,10 +109,10 @@ pub fn validate(
 
         // Check exampleCanonical from IG definition
         let ref_key = format!("{}/{}", rt, id);
-        if let Some(canonical) = example_profile_map.get(&ref_key) {
-            if !profile_urls.contains(canonical) {
-                profile_urls.push(canonical.clone());
-            }
+        if let Some(canonical) = example_profile_map.get(&ref_key)
+            && !profile_urls.contains(canonical)
+        {
+            profile_urls.push(canonical.clone());
         }
 
         for profile_url in &profile_urls {
@@ -124,7 +124,6 @@ pub fn validate(
                     profile_url,
                     elements,
                     terminology,
-                    config,
                 ));
             }
         }
@@ -285,16 +284,17 @@ fn validate_resource(
     }
 
     // Check URL is canonical
-    if let Some(url) = resource.get("url").and_then(|v| v.as_str()) {
-        if !url.starts_with("http://") && !url.starts_with("https://") {
-            issues.push(ValidationIssue {
-                severity: Severity::Warning,
-                resource_id: id.to_string(),
-                resource_type: resource_type.to_string(),
-                path: "url".to_string(),
-                message: config.format_message("invalid_url", &[("url", url)]),
-            });
-        }
+    if let Some(url) = resource.get("url").and_then(|v| v.as_str())
+        && !url.starts_with("http://")
+        && !url.starts_with("https://")
+    {
+        issues.push(ValidationIssue {
+            severity: Severity::Warning,
+            resource_id: id.to_string(),
+            resource_type: resource_type.to_string(),
+            path: "url".to_string(),
+            message: config.format_message("invalid_url", &[("url", url)]),
+        });
     }
 
     // Value constraint checks
@@ -314,79 +314,79 @@ fn check_value_constraints(
 
     // status: common to all conformance resources
     const PUBLICATION_STATUS: &[&str] = &["draft", "active", "retired", "unknown"];
-    if let Some(status) = resource.get("status").and_then(|v| v.as_str()) {
-        if !PUBLICATION_STATUS.contains(&status) {
-            issues.push(ValidationIssue {
-                severity: Severity::Error,
-                resource_id: id.to_string(),
-                resource_type: resource_type.to_string(),
-                path: "status".to_string(),
-                message: config.format_message(
-                    "invalid_value",
-                    &[
-                        ("field", "status"),
-                        ("value", status),
-                        ("allowed", &PUBLICATION_STATUS.join(", ")),
-                    ],
-                ),
-            });
-        }
+    if let Some(status) = resource.get("status").and_then(|v| v.as_str())
+        && !PUBLICATION_STATUS.contains(&status)
+    {
+        issues.push(ValidationIssue {
+            severity: Severity::Error,
+            resource_id: id.to_string(),
+            resource_type: resource_type.to_string(),
+            path: "status".to_string(),
+            message: config.format_message(
+                "invalid_value",
+                &[
+                    ("field", "status"),
+                    ("value", status),
+                    ("allowed", &PUBLICATION_STATUS.join(", ")),
+                ],
+            ),
+        });
     }
 
     // StructureDefinition-specific constraints
     if resource_type == "StructureDefinition" {
         const SD_KIND: &[&str] = &["primitive-type", "complex-type", "resource", "logical"];
-        if let Some(kind) = resource.get("kind").and_then(|v| v.as_str()) {
-            if !SD_KIND.contains(&kind) {
-                issues.push(ValidationIssue {
-                    severity: Severity::Error,
-                    resource_id: id.to_string(),
-                    resource_type: resource_type.to_string(),
-                    path: "kind".to_string(),
-                    message: config.format_message(
-                        "invalid_value",
-                        &[
-                            ("field", "kind"),
-                            ("value", kind),
-                            ("allowed", &SD_KIND.join(", ")),
-                        ],
-                    ),
-                });
-            }
+        if let Some(kind) = resource.get("kind").and_then(|v| v.as_str())
+            && !SD_KIND.contains(&kind)
+        {
+            issues.push(ValidationIssue {
+                severity: Severity::Error,
+                resource_id: id.to_string(),
+                resource_type: resource_type.to_string(),
+                path: "kind".to_string(),
+                message: config.format_message(
+                    "invalid_value",
+                    &[
+                        ("field", "kind"),
+                        ("value", kind),
+                        ("allowed", &SD_KIND.join(", ")),
+                    ],
+                ),
+            });
         }
 
         // derivation
         const SD_DERIVATION: &[&str] = &["specialization", "constraint"];
-        if let Some(derivation) = resource.get("derivation").and_then(|v| v.as_str()) {
-            if !SD_DERIVATION.contains(&derivation) {
-                issues.push(ValidationIssue {
-                    severity: Severity::Error,
-                    resource_id: id.to_string(),
-                    resource_type: resource_type.to_string(),
-                    path: "derivation".to_string(),
-                    message: config.format_message(
-                        "invalid_value",
-                        &[
-                            ("field", "derivation"),
-                            ("value", derivation),
-                            ("allowed", &SD_DERIVATION.join(", ")),
-                        ],
-                    ),
-                });
-            }
+        if let Some(derivation) = resource.get("derivation").and_then(|v| v.as_str())
+            && !SD_DERIVATION.contains(&derivation)
+        {
+            issues.push(ValidationIssue {
+                severity: Severity::Error,
+                resource_id: id.to_string(),
+                resource_type: resource_type.to_string(),
+                path: "derivation".to_string(),
+                message: config.format_message(
+                    "invalid_value",
+                    &[
+                        ("field", "derivation"),
+                        ("value", derivation),
+                        ("allowed", &SD_DERIVATION.join(", ")),
+                    ],
+                ),
+            });
         }
 
         // abstract must be boolean
-        if let Some(abs) = resource.get("abstract") {
-            if !abs.is_boolean() {
-                issues.push(ValidationIssue {
-                    severity: Severity::Error,
-                    resource_id: id.to_string(),
-                    resource_type: resource_type.to_string(),
-                    path: "abstract".to_string(),
-                    message: config.format_message("must_be_boolean", &[("field", "abstract")]),
-                });
-            }
+        if let Some(abs) = resource.get("abstract")
+            && !abs.is_boolean()
+        {
+            issues.push(ValidationIssue {
+                severity: Severity::Error,
+                resource_id: id.to_string(),
+                resource_type: resource_type.to_string(),
+                path: "abstract".to_string(),
+                message: config.format_message("must_be_boolean", &[("field", "abstract")]),
+            });
         }
 
         // Element-level checks in differential
@@ -415,23 +415,23 @@ fn check_value_constraints(
             "complete",
             "supplement",
         ];
-        if let Some(content) = resource.get("content").and_then(|v| v.as_str()) {
-            if !CS_CONTENT.contains(&content) {
-                issues.push(ValidationIssue {
-                    severity: Severity::Error,
-                    resource_id: id.to_string(),
-                    resource_type: resource_type.to_string(),
-                    path: "content".to_string(),
-                    message: config.format_message(
-                        "invalid_value",
-                        &[
-                            ("field", "content"),
-                            ("value", content),
-                            ("allowed", &CS_CONTENT.join(", ")),
-                        ],
-                    ),
-                });
-            }
+        if let Some(content) = resource.get("content").and_then(|v| v.as_str())
+            && !CS_CONTENT.contains(&content)
+        {
+            issues.push(ValidationIssue {
+                severity: Severity::Error,
+                resource_id: id.to_string(),
+                resource_type: resource_type.to_string(),
+                path: "content".to_string(),
+                message: config.format_message(
+                    "invalid_value",
+                    &[
+                        ("field", "content"),
+                        ("value", content),
+                        ("allowed", &CS_CONTENT.join(", ")),
+                    ],
+                ),
+            });
         }
     }
 
@@ -449,72 +449,71 @@ fn check_element_constraints(
     let path = element.get("path").and_then(|v| v.as_str()).unwrap_or("");
 
     // min must be non-negative integer
-    if let Some(min) = element.get("min") {
-        if min.as_u64().is_none() {
-            issues.push(ValidationIssue {
-                severity: Severity::Error,
-                resource_id: id.to_string(),
-                resource_type: resource_type.to_string(),
-                path: format!("{}.min", path),
-                message: config.message("min_not_integer").to_string(),
-            });
-        }
+    if let Some(min) = element.get("min")
+        && min.as_u64().is_none()
+    {
+        issues.push(ValidationIssue {
+            severity: Severity::Error,
+            resource_id: id.to_string(),
+            resource_type: resource_type.to_string(),
+            path: format!("{}.min", path),
+            message: config.message("min_not_integer").to_string(),
+        });
     }
 
     // max must be a non-negative integer or "*"
-    if let Some(max) = element.get("max").and_then(|v| v.as_str()) {
-        if max != "*" && max.parse::<u64>().is_err() {
-            issues.push(ValidationIssue {
-                severity: Severity::Error,
-                resource_id: id.to_string(),
-                resource_type: resource_type.to_string(),
-                path: format!("{}.max", path),
-                message: config.format_message("max_invalid", &[("value", max)]),
-            });
-        }
+    if let Some(max) = element.get("max").and_then(|v| v.as_str())
+        && max != "*"
+        && max.parse::<u64>().is_err()
+    {
+        issues.push(ValidationIssue {
+            severity: Severity::Error,
+            resource_id: id.to_string(),
+            resource_type: resource_type.to_string(),
+            path: format!("{}.max", path),
+            message: config.format_message("max_invalid", &[("value", max)]),
+        });
     }
 
     // min <= max (when both are numeric)
     if let (Some(min), Some(max_str)) = (
         element.get("min").and_then(|v| v.as_u64()),
         element.get("max").and_then(|v| v.as_str()),
-    ) {
-        if let Ok(max) = max_str.parse::<u64>() {
-            if min > max {
-                issues.push(ValidationIssue {
-                    severity: Severity::Error,
-                    resource_id: id.to_string(),
-                    resource_type: resource_type.to_string(),
-                    path: format!("{}.min/max", path),
-                    message: config.format_message(
-                        "min_greater_than_max",
-                        &[("min", &min.to_string()), ("max", &max.to_string())],
-                    ),
-                });
-            }
-        }
+    ) && let Ok(max) = max_str.parse::<u64>()
+        && min > max
+    {
+        issues.push(ValidationIssue {
+            severity: Severity::Error,
+            resource_id: id.to_string(),
+            resource_type: resource_type.to_string(),
+            path: format!("{}.min/max", path),
+            message: config.format_message(
+                "min_greater_than_max",
+                &[("min", &min.to_string()), ("max", &max.to_string())],
+            ),
+        });
     }
 
     // binding.strength must be valid
     if let Some(binding) = element.get("binding") {
         const BINDING_STRENGTH: &[&str] = &["required", "extensible", "preferred", "example"];
-        if let Some(strength) = binding.get("strength").and_then(|v| v.as_str()) {
-            if !BINDING_STRENGTH.contains(&strength) {
-                issues.push(ValidationIssue {
-                    severity: Severity::Error,
-                    resource_id: id.to_string(),
-                    resource_type: resource_type.to_string(),
-                    path: format!("{}.binding.strength", path),
-                    message: config.format_message(
-                        "invalid_value",
-                        &[
-                            ("field", "binding strength"),
-                            ("value", strength),
-                            ("allowed", &BINDING_STRENGTH.join(", ")),
-                        ],
-                    ),
-                });
-            }
+        if let Some(strength) = binding.get("strength").and_then(|v| v.as_str())
+            && !BINDING_STRENGTH.contains(&strength)
+        {
+            issues.push(ValidationIssue {
+                severity: Severity::Error,
+                resource_id: id.to_string(),
+                resource_type: resource_type.to_string(),
+                path: format!("{}.binding.strength", path),
+                message: config.format_message(
+                    "invalid_value",
+                    &[
+                        ("field", "binding strength"),
+                        ("value", strength),
+                        ("allowed", &BINDING_STRENGTH.join(", ")),
+                    ],
+                ),
+            });
         }
     }
 
@@ -679,24 +678,23 @@ fn build_profile_map(project: &IgProject) -> HashMap<String, Vec<Value>> {
 /// Build a map from "ResourceType/id" -> profile URL using exampleCanonical in IG definition
 fn build_example_profile_map(project: &IgProject) -> HashMap<String, String> {
     let mut map = HashMap::new();
-    if let Some(ig) = &project.ig_resource {
-        if let Some(resources) = ig
+    if let Some(ig) = &project.ig_resource
+        && let Some(resources) = ig
             .get("definition")
             .and_then(|d| d.get("resource"))
             .and_then(|r| r.as_array())
-        {
-            for entry in resources {
-                let canonical = match entry.get("exampleCanonical").and_then(|v| v.as_str()) {
-                    Some(c) => c.to_string(),
-                    None => continue,
-                };
-                if let Some(reference) = entry
-                    .get("reference")
-                    .and_then(|r| r.get("reference"))
-                    .and_then(|v| v.as_str())
-                {
-                    map.insert(reference.to_string(), canonical);
-                }
+    {
+        for entry in resources {
+            let canonical = match entry.get("exampleCanonical").and_then(|v| v.as_str()) {
+                Some(c) => c.to_string(),
+                None => continue,
+            };
+            if let Some(reference) = entry
+                .get("reference")
+                .and_then(|r| r.get("reference"))
+                .and_then(|v| v.as_str())
+            {
+                map.insert(reference.to_string(), canonical);
             }
         }
     }
@@ -711,7 +709,6 @@ fn validate_instance_against_profile(
     profile_url: &str,
     elements: &[Value],
     terminology: Option<&TerminologyService>,
-    config: &Config,
 ) -> Vec<ValidationIssue> {
     let mut issues = Vec::new();
 
@@ -783,55 +780,41 @@ fn validate_instance_against_profile(
         };
 
         // Max cardinality check
-        if max_str != "*" {
-            if let Ok(max) = max_str.parse::<u64>() {
-                let count = if let Some(arr) = value.as_array() {
-                    arr.len() as u64
-                } else {
-                    1
-                };
-                if count > max {
-                    issues.push(ValidationIssue {
-                        severity: Severity::Error,
-                        resource_id: id.to_string(),
-                        resource_type: resource_type.to_string(),
-                        path: path.to_string(),
-                        message: format!(
-                            "Element '{}' has {} values but max is {} (profile: {})",
-                            field_name, count, max, profile_url
-                        ),
-                    });
-                }
+        if max_str != "*"
+            && let Ok(max) = max_str.parse::<u64>()
+        {
+            let count = if let Some(arr) = value.as_array() {
+                arr.len() as u64
+            } else {
+                1
+            };
+            if count > max {
+                issues.push(ValidationIssue {
+                    severity: Severity::Error,
+                    resource_id: id.to_string(),
+                    resource_type: resource_type.to_string(),
+                    path: path.to_string(),
+                    message: format!(
+                        "Element '{}' has {} values but max is {} (profile: {})",
+                        field_name, count, max, profile_url
+                    ),
+                });
             }
         }
 
         // Binding validation for coded elements
-        if let Some(ts) = terminology {
-            if let Some(binding) = element.get("binding") {
-                let strength = binding
-                    .get("strength")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
-                let vs_url = binding
-                    .get("valueSet")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
-
-                if !vs_url.is_empty() && (strength == "required" || strength == "extensible") {
-                    let vs_url_clean = vs_url.split('|').next().unwrap_or(vs_url);
-                    issues.extend(validate_coded_value(
-                        value,
-                        ts,
-                        vs_url_clean,
-                        strength,
-                        path,
-                        resource_type,
-                        id,
-                        profile_url,
-                        config,
-                    ));
-                }
-            }
+        if let Some(ts) = terminology
+            && let Some(binding) = element.get("binding")
+        {
+            issues.extend(validate_coded_value(
+                value,
+                ts,
+                binding,
+                path,
+                resource_type,
+                id,
+                profile_url,
+            ));
         }
 
         // Reference type validation
@@ -841,19 +824,18 @@ fn validate_instance_against_profile(
                     .get("code")
                     .and_then(|v| v.as_str())
                     .unwrap_or("");
-                if code == "Reference" {
-                    if let Some(target_profiles) =
+                if code == "Reference"
+                    && let Some(target_profiles) =
                         type_entry.get("targetProfile").and_then(|t| t.as_array())
-                    {
-                        issues.extend(validate_reference_type(
-                            value,
-                            target_profiles,
-                            path,
-                            resource_type,
-                            id,
-                            profile_url,
-                        ));
-                    }
+                {
+                    issues.extend(validate_reference_type(
+                        value,
+                        target_profiles,
+                        path,
+                        resource_type,
+                        id,
+                        profile_url,
+                    ));
                 }
             }
         }
@@ -878,19 +860,31 @@ fn find_choice_value<'a>(instance: &'a Value, base_name: &str) -> Option<&'a Val
     None
 }
 
-/// Validate a coded value (code, Coding, or CodeableConcept) against a ValueSet
+/// Validate a coded value (code, Coding, or CodeableConcept) against the ValueSet
+/// of an element binding. Only required and extensible bindings are checked.
 fn validate_coded_value(
     value: &Value,
     ts: &TerminologyService,
-    vs_url: &str,
-    strength: &str,
+    binding: &Value,
     path: &str,
     resource_type: &str,
     id: &str,
     profile_url: &str,
-    _config: &Config,
 ) -> Vec<ValidationIssue> {
     let mut issues = Vec::new();
+
+    let strength = binding
+        .get("strength")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let vs_url = binding
+        .get("valueSet")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    if vs_url.is_empty() || (strength != "required" && strength != "extensible") {
+        return issues;
+    }
+    let vs_url = vs_url.split('|').next().unwrap_or(vs_url);
 
     // Only validate if we actually have the ValueSet expanded
     if !ts.has_valueset(vs_url) {
