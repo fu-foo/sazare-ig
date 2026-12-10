@@ -47,7 +47,7 @@ fn format_type(element: &Value) -> String {
                 .map(|arr| {
                     arr.iter()
                         .filter_map(|u| u.as_str())
-                        .map(|url| link_url(url))
+                        .map(link_url)
                         .collect()
                 })
                 .unwrap_or_default();
@@ -59,7 +59,7 @@ fn format_type(element: &Value) -> String {
                 .map(|arr| {
                     arr.iter()
                         .filter_map(|u| u.as_str())
-                        .map(|url| link_url(url))
+                        .map(link_url)
                         .collect()
                 })
                 .unwrap_or_default();
@@ -592,7 +592,7 @@ fn render_element_table(
         let type_str = {
             let t = format_type(element);
             if t.is_empty() {
-                fallback.map(|f| format_type(f)).unwrap_or_default()
+                fallback.map(format_type).unwrap_or_default()
             } else {
                 t
             }
