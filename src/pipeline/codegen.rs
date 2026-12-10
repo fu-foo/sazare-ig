@@ -93,7 +93,12 @@ impl SchemaGenerator {
 
     /// Generate the complete .ts file content
     fn generate(&mut self) -> String {
-        let url = self.sd.get("url").and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let url = self
+            .sd
+            .get("url")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
         let resource_type = self
             .sd
             .get("type")
@@ -172,10 +177,7 @@ impl SchemaGenerator {
                 None => continue,
             };
 
-            let max = base_elem
-                .get("max")
-                .and_then(|v| v.as_str())
-                .unwrap_or("1");
+            let max = base_elem.get("max").and_then(|v| v.as_str()).unwrap_or("1");
 
             // max=0 means prohibited
             if max == "0" {
@@ -192,12 +194,7 @@ impl SchemaGenerator {
                 )
                 .unwrap();
             } else {
-                write!(
-                    out,
-                    "{}",
-                    self.generate_field(&base_elem, &pad, indent)
-                )
-                .unwrap();
+                write!(out, "{}", self.generate_field(&base_elem, &pad, indent)).unwrap();
             }
         }
 
@@ -223,10 +220,7 @@ impl SchemaGenerator {
         let schema = if should_inline && self.has_snapshot_children(path) {
             let inner_pad = "  ".repeat(indent + 1);
             let fields = self.generate_object_fields(path, indent + 1);
-            format!(
-                "z.object({{\n{}{}}}).passthrough()",
-                fields, inner_pad
-            )
+            format!("z.object({{\n{}{}}}).passthrough()", fields, inner_pad)
         } else {
             self.type_to_zod(&type_code)
         };
@@ -337,20 +331,56 @@ impl SchemaGenerator {
             "boolean" => "z.boolean()".to_string(),
             "integer" | "positiveInt" | "unsignedInt" => "z.number()".to_string(),
             "decimal" => "z.number()".to_string(),
-            "string" | "uri" | "url" | "canonical" | "markdown" | "oid" | "id" | "uuid"
-            | "code" | "date" | "dateTime" | "instant" | "time" | "base64Binary" | "xhtml"
-            | "http://hl7.org/fhirpath/System.String" => {
-                "z.string()".to_string()
-            }
+            "string"
+            | "uri"
+            | "url"
+            | "canonical"
+            | "markdown"
+            | "oid"
+            | "id"
+            | "uuid"
+            | "code"
+            | "date"
+            | "dateTime"
+            | "instant"
+            | "time"
+            | "base64Binary"
+            | "xhtml"
+            | "http://hl7.org/fhirpath/System.String" => "z.string()".to_string(),
 
             // Complex types — import from fhir-types
-            "Meta" | "Narrative" | "Extension" | "Identifier" | "HumanName" | "Address"
-            | "ContactPoint" | "CodeableConcept" | "Coding" | "Period" | "Reference"
-            | "Attachment" | "Quantity" | "Range" | "Ratio" | "Signature" | "Age" | "Count"
-            | "Distance" | "Duration" | "Money" | "Annotation" | "SampledData"
-            | "ContactDetail" | "UsageContext" | "Dosage" | "Timing"
-            | "RelatedArtifact" | "TriggerDefinition" | "DataRequirement"
-            | "ParameterDefinition" | "Expression" => {
+            "Meta"
+            | "Narrative"
+            | "Extension"
+            | "Identifier"
+            | "HumanName"
+            | "Address"
+            | "ContactPoint"
+            | "CodeableConcept"
+            | "Coding"
+            | "Period"
+            | "Reference"
+            | "Attachment"
+            | "Quantity"
+            | "Range"
+            | "Ratio"
+            | "Signature"
+            | "Age"
+            | "Count"
+            | "Distance"
+            | "Duration"
+            | "Money"
+            | "Annotation"
+            | "SampledData"
+            | "ContactDetail"
+            | "UsageContext"
+            | "Dosage"
+            | "Timing"
+            | "RelatedArtifact"
+            | "TriggerDefinition"
+            | "DataRequirement"
+            | "ParameterDefinition"
+            | "Expression" => {
                 let schema_name = format!("{}Schema", type_code);
                 self.imports.insert(schema_name.clone());
                 schema_name

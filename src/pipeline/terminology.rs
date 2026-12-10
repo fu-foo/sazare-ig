@@ -38,7 +38,10 @@ impl TerminologyService {
         for pkg in packages {
             if let Ok(index) = pkg.load_index() {
                 for entry in &index {
-                    let rt = entry.get("resourceType").and_then(|v| v.as_str()).unwrap_or("");
+                    let rt = entry
+                        .get("resourceType")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("");
                     let filename = match entry.get("filename").and_then(|v| v.as_str()) {
                         Some(f) => f,
                         None => continue,
@@ -137,16 +140,16 @@ impl TerminologyService {
 
     /// Check if a code is valid in a ValueSet (by URL)
     pub fn code_in_valueset(&self, valueset_url: &str, system: &str, code: &str) -> Option<bool> {
-        self.valueset_codes.get(valueset_url).map(|codes| {
-            codes.iter().any(|(s, c)| s == system && c == code)
-        })
+        self.valueset_codes
+            .get(valueset_url)
+            .map(|codes| codes.iter().any(|(s, c)| s == system && c == code))
     }
 
     /// Check if a code is valid in a ValueSet, matching any system (for bare code elements)
     pub fn code_in_valueset_any_system(&self, valueset_url: &str, code: &str) -> Option<bool> {
-        self.valueset_codes.get(valueset_url).map(|codes| {
-            codes.iter().any(|(_, c)| c == code)
-        })
+        self.valueset_codes
+            .get(valueset_url)
+            .map(|codes| codes.iter().any(|(_, c)| c == code))
     }
 
     /// Check if a ValueSet URL is known (has been expanded)
@@ -165,7 +168,8 @@ impl TerminologyService {
         let mut vs = vs.clone();
         let mut expansion_contains = Vec::new();
 
-        if let Some(include) = vs.get("compose")
+        if let Some(include) = vs
+            .get("compose")
             .and_then(|c| c.get("include"))
             .and_then(|i| i.as_array())
         {
@@ -176,11 +180,15 @@ impl TerminologyService {
                 if let Some(concepts) = inc.get("concept").and_then(|c| c.as_array()) {
                     for concept in concepts {
                         let code = concept.get("code").and_then(|v| v.as_str()).unwrap_or("");
-                        let display = concept.get("display").and_then(|v| v.as_str())
+                        let display = concept
+                            .get("display")
+                            .and_then(|v| v.as_str())
                             .or_else(|| {
                                 // Look up display from loaded CodeSystem
                                 self.code_systems.get(system).and_then(|cs| {
-                                    cs.iter().find(|c| c.code == code).map(|c| c.display.as_str())
+                                    cs.iter()
+                                        .find(|c| c.code == code)
+                                        .map(|c| c.display.as_str())
                                 })
                             })
                             .unwrap_or("");
@@ -277,9 +285,21 @@ impl TerminologyService {
 /// Recursively collect concepts from a CodeSystem concept hierarchy
 fn collect_concepts(concept_array: &[Value], result: &mut Vec<Concept>) {
     for concept in concept_array {
-        let code = concept.get("code").and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let display = concept.get("display").and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let definition = concept.get("definition").and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let code = concept
+            .get("code")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let display = concept
+            .get("display")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let definition = concept
+            .get("definition")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
 
         result.push(Concept {
             code,

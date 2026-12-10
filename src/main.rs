@@ -2,7 +2,11 @@ use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(name = "sazare-ig", version, about = "A lightweight FHIR IG build tool")]
+#[command(
+    name = "sazare-ig",
+    version,
+    about = "A lightweight FHIR IG build tool"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,

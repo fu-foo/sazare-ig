@@ -1,7 +1,7 @@
 use crate::error::Result;
 use crate::ig::IgProject;
-use flate2::write::GzEncoder;
 use flate2::Compression;
+use flate2::write::GzEncoder;
 use std::path::Path;
 
 /// Create a FHIR npm package (.tgz) from the IG project
@@ -27,20 +27,36 @@ pub fn package(project: &IgProject, output_dir: &Path) -> Result<()> {
         "dependencies": {}
     });
     let package_json_str = serde_json::to_string_pretty(&package_json)?;
-    add_to_tar(&mut tar, "package/package.json", package_json_str.as_bytes())?;
+    add_to_tar(
+        &mut tar,
+        "package/package.json",
+        package_json_str.as_bytes(),
+    )?;
 
     // Generate .index.json and add all resources
     let mut index_entries = Vec::new();
 
-    let resource_types = ["StructureDefinition", "ValueSet", "CodeSystem", "CapabilityStatement"];
+    let resource_types = [
+        "StructureDefinition",
+        "ValueSet",
+        "CodeSystem",
+        "CapabilityStatement",
+    ];
 
     for resource_type in &resource_types {
         for resource in project.resources_of_type(resource_type) {
-            let id = resource.get("id").and_then(|v| v.as_str()).unwrap_or("unknown");
+            let id = resource
+                .get("id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("unknown");
             let filename = format!("{}-{}.json", resource_type, id);
             let resource_json = serde_json::to_string_pretty(resource)?;
 
-            add_to_tar(&mut tar, &format!("package/{}", filename), resource_json.as_bytes())?;
+            add_to_tar(
+                &mut tar,
+                &format!("package/{}", filename),
+                resource_json.as_bytes(),
+            )?;
 
             index_entries.push(serde_json::json!({
                 "filename": filename,
@@ -58,7 +74,11 @@ pub fn package(project: &IgProject, output_dir: &Path) -> Result<()> {
         let ig_id = ig.get("id").and_then(|v| v.as_str()).unwrap_or("ig");
         let filename = format!("ImplementationGuide-{}.json", ig_id);
         let ig_json = serde_json::to_string_pretty(ig)?;
-        add_to_tar(&mut tar, &format!("package/{}", filename), ig_json.as_bytes())?;
+        add_to_tar(
+            &mut tar,
+            &format!("package/{}", filename),
+            ig_json.as_bytes(),
+        )?;
 
         index_entries.push(serde_json::json!({
             "filename": filename,
@@ -84,11 +104,7 @@ pub fn package(project: &IgProject, output_dir: &Path) -> Result<()> {
     Ok(())
 }
 
-fn add_to_tar<W: std::io::Write>(
-    tar: &mut tar::Builder<W>,
-    path: &str,
-    data: &[u8],
-) -> Result<()> {
+fn add_to_tar<W: std::io::Write>(tar: &mut tar::Builder<W>, path: &str, data: &[u8]) -> Result<()> {
     let mut header = tar::Header::new_gnu();
     header.set_size(data.len() as u64);
     header.set_mode(0o644);

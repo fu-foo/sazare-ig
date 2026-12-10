@@ -19,7 +19,9 @@ fn link_type_code(code: &str) -> String {
         "Reference" => "http://hl7.org/fhir/R4/references.html#Reference".to_string(),
         "Extension" => "http://hl7.org/fhir/R4/extensibility.html#Extension".to_string(),
         "BackboneElement" => "http://hl7.org/fhir/R4/backboneelement.html".to_string(),
-        "Resource" | "DomainResource" => format!("http://hl7.org/fhir/R4/{}.html", code.to_lowercase()),
+        "Resource" | "DomainResource" => {
+            format!("http://hl7.org/fhir/R4/{}.html", code.to_lowercase())
+        }
         _ => format!("http://hl7.org/fhir/R4/datatypes.html#{}", code),
     };
     format!("<a href=\"{}\">{}</a>", url, code)
@@ -32,36 +34,45 @@ fn format_type(element: &Value) -> String {
         None => return String::new(),
     };
 
-    let parts: Vec<String> = types.iter().map(|t| {
-        let code = t.get("code").and_then(|v| v.as_str()).unwrap_or("");
-        let linked_code = link_type_code(code);
+    let parts: Vec<String> = types
+        .iter()
+        .map(|t| {
+            let code = t.get("code").and_then(|v| v.as_str()).unwrap_or("");
+            let linked_code = link_type_code(code);
 
-        // Collect targetProfile (for Reference types)
-        let targets: Vec<String> = t.get("targetProfile")
-            .and_then(|v| v.as_array())
-            .map(|arr| arr.iter()
-                .filter_map(|u| u.as_str())
-                .map(|url| link_url(url))
-                .collect())
-            .unwrap_or_default();
+            // Collect targetProfile (for Reference types)
+            let targets: Vec<String> = t
+                .get("targetProfile")
+                .and_then(|v| v.as_array())
+                .map(|arr| {
+                    arr.iter()
+                        .filter_map(|u| u.as_str())
+                        .map(|url| link_url(url))
+                        .collect()
+                })
+                .unwrap_or_default();
 
-        // Collect profile constraints
-        let profiles: Vec<String> = t.get("profile")
-            .and_then(|v| v.as_array())
-            .map(|arr| arr.iter()
-                .filter_map(|u| u.as_str())
-                .map(|url| link_url(url))
-                .collect())
-            .unwrap_or_default();
+            // Collect profile constraints
+            let profiles: Vec<String> = t
+                .get("profile")
+                .and_then(|v| v.as_array())
+                .map(|arr| {
+                    arr.iter()
+                        .filter_map(|u| u.as_str())
+                        .map(|url| link_url(url))
+                        .collect()
+                })
+                .unwrap_or_default();
 
-        if !targets.is_empty() {
-            format!("{}({})", linked_code, targets.join(" | "))
-        } else if !profiles.is_empty() {
-            format!("{}({})", linked_code, profiles.join(" | "))
-        } else {
-            linked_code
-        }
-    }).collect();
+            if !targets.is_empty() {
+                format!("{}({})", linked_code, targets.join(" | "))
+            } else if !profiles.is_empty() {
+                format!("{}({})", linked_code, profiles.join(" | "))
+            } else {
+                linked_code
+            }
+        })
+        .collect();
 
     parts.join(", ")
 }
@@ -77,11 +88,16 @@ fn link_path(path: &str, display: &str) -> String {
 
     if !path.contains('.') {
         // Root element links to the resource page
-        format!("<a href=\"http://hl7.org/fhir/R4/{}.html\">{}</a>", base_lower, display)
+        format!(
+            "<a href=\"http://hl7.org/fhir/R4/{}.html\">{}</a>",
+            base_lower, display
+        )
     } else {
         // Sub-elements link to the definitions page with anchor
-        format!("<a href=\"http://hl7.org/fhir/R4/{}-definitions.html#{}\">{}</a>",
-            base_lower, path, display)
+        format!(
+            "<a href=\"http://hl7.org/fhir/R4/{}-definitions.html#{}\">{}</a>",
+            base_lower, path, display
+        )
     }
 }
 
@@ -93,7 +109,11 @@ fn link_url(url: &str) -> String {
     let label = url.rsplit('/').next().unwrap_or(url);
     // Strip version suffix like |4.0.1
     let label = label.split('|').next().unwrap_or(label);
-    format!("<a href=\"{}\">{}</a>", escape_html(url), escape_html(label))
+    format!(
+        "<a href=\"{}\">{}</a>",
+        escape_html(url),
+        escape_html(label)
+    )
 }
 
 /// Structured narrative sections for a StructureDefinition page
@@ -110,7 +130,10 @@ pub struct SdSections {
 /// Generate structured sections for a StructureDefinition
 pub fn generate_sd_sections(sd: &Value, config: &Config) -> SdSections {
     let description = sd.get("description").and_then(|v| v.as_str()).unwrap_or("");
-    let base = sd.get("baseDefinition").and_then(|v| v.as_str()).unwrap_or("");
+    let base = sd
+        .get("baseDefinition")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
     let kind = sd.get("kind").and_then(|v| v.as_str()).unwrap_or("");
     let sd_type = sd.get("type").and_then(|v| v.as_str()).unwrap_or("");
 
@@ -118,13 +141,22 @@ pub fn generate_sd_sections(sd: &Value, config: &Config) -> SdSections {
     let mut meta_html = String::new();
     meta_html.push_str("<table class=\"sd-meta\">\n");
     if !sd_type.is_empty() {
-        meta_html.push_str(&format!("<tr><th>Type</th><td>{}</td></tr>\n", escape_html(sd_type)));
+        meta_html.push_str(&format!(
+            "<tr><th>Type</th><td>{}</td></tr>\n",
+            escape_html(sd_type)
+        ));
     }
     if !kind.is_empty() {
-        meta_html.push_str(&format!("<tr><th>Kind</th><td>{}</td></tr>\n", escape_html(kind)));
+        meta_html.push_str(&format!(
+            "<tr><th>Kind</th><td>{}</td></tr>\n",
+            escape_html(kind)
+        ));
     }
     if !base.is_empty() {
-        meta_html.push_str(&format!("<tr><th>Base</th><td>{}</td></tr>\n", link_url(base)));
+        meta_html.push_str(&format!(
+            "<tr><th>Base</th><td>{}</td></tr>\n",
+            link_url(base)
+        ));
     }
     meta_html.push_str("</table>\n");
 
@@ -207,7 +239,10 @@ pub fn generate_narrative(resource: &Value, config: &Config) -> String {
 
 fn generate_structure_definition_narrative(sd: &Value, config: &Config) -> String {
     let description = sd.get("description").and_then(|v| v.as_str()).unwrap_or("");
-    let base = sd.get("baseDefinition").and_then(|v| v.as_str()).unwrap_or("");
+    let base = sd
+        .get("baseDefinition")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
     let kind = sd.get("kind").and_then(|v| v.as_str()).unwrap_or("");
     let sd_type = sd.get("type").and_then(|v| v.as_str()).unwrap_or("");
 
@@ -216,13 +251,22 @@ fn generate_structure_definition_narrative(sd: &Value, config: &Config) -> Strin
     // Metadata table
     html.push_str("<table class=\"sd-meta\">\n");
     if !sd_type.is_empty() {
-        html.push_str(&format!("<tr><th>Type</th><td>{}</td></tr>\n", escape_html(sd_type)));
+        html.push_str(&format!(
+            "<tr><th>Type</th><td>{}</td></tr>\n",
+            escape_html(sd_type)
+        ));
     }
     if !kind.is_empty() {
-        html.push_str(&format!("<tr><th>Kind</th><td>{}</td></tr>\n", escape_html(kind)));
+        html.push_str(&format!(
+            "<tr><th>Kind</th><td>{}</td></tr>\n",
+            escape_html(kind)
+        ));
     }
     if !base.is_empty() {
-        html.push_str(&format!("<tr><th>Base</th><td>{}</td></tr>\n", link_url(base)));
+        html.push_str(&format!(
+            "<tr><th>Base</th><td>{}</td></tr>\n",
+            link_url(base)
+        ));
     }
     html.push_str("</table>\n");
 
@@ -231,14 +275,21 @@ fn generate_structure_definition_narrative(sd: &Value, config: &Config) -> Strin
     }
 
     // Use snapshot if available, otherwise fall back to differential
-    let (elements, section_title) =
-        if let Some(snap) = sd.get("snapshot").and_then(|s| s.get("element")).and_then(|e| e.as_array()) {
-            (snap, "Snapshot")
-        } else if let Some(diff) = sd.get("differential").and_then(|d| d.get("element")).and_then(|e| e.as_array()) {
-            (diff, "Differential")
-        } else {
-            return html;
-        };
+    let (elements, section_title) = if let Some(snap) = sd
+        .get("snapshot")
+        .and_then(|s| s.get("element"))
+        .and_then(|e| e.as_array())
+    {
+        (snap, "Snapshot")
+    } else if let Some(diff) = sd
+        .get("differential")
+        .and_then(|d| d.get("element"))
+        .and_then(|e| e.as_array())
+    {
+        (diff, "Differential")
+    } else {
+        return html;
+    };
 
     // Also get differential paths to mark which elements are constrained
     let diff_paths: Vec<&str> = sd
@@ -271,7 +322,10 @@ fn generate_structure_definition_narrative(sd: &Value, config: &Config) -> Strin
 
     for element in elements {
         let path = element.get("path").and_then(|v| v.as_str()).unwrap_or("");
-        let min = element.get("min").map(|v| v.to_string()).unwrap_or_default();
+        let min = element
+            .get("min")
+            .map(|v| v.to_string())
+            .unwrap_or_default();
         let max = element.get("max").and_then(|v| v.as_str()).unwrap_or("");
         let cardinality = if min.is_empty() && max.is_empty() {
             String::new()
@@ -289,7 +343,10 @@ fn generate_structure_definition_narrative(sd: &Value, config: &Config) -> Strin
 
         // Short description or definition
         let short = element.get("short").and_then(|v| v.as_str()).unwrap_or("");
-        let definition = element.get("definition").and_then(|v| v.as_str()).unwrap_or("");
+        let definition = element
+            .get("definition")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
         let desc = escape_html(if !short.is_empty() { short } else { definition });
 
         // Binding info
@@ -298,7 +355,11 @@ fn generate_structure_definition_narrative(sd: &Value, config: &Config) -> Strin
             let vs = b.get("valueSet").and_then(|v| v.as_str()).unwrap_or("");
             if !strength.is_empty() {
                 let vs_name = vs.rsplit('/').next().unwrap_or(vs);
-                Some(format!("{} ({})", escape_html(vs_name), escape_html(strength)))
+                Some(format!(
+                    "{} ({})",
+                    escape_html(vs_name),
+                    escape_html(strength)
+                ))
             } else {
                 None
             }
@@ -312,7 +373,11 @@ fn generate_structure_definition_narrative(sd: &Value, config: &Config) -> Strin
 
         // Highlight elements that are constrained in the differential
         let is_constrained = diff_paths.contains(&path);
-        let row_class = if is_constrained { " class=\"constrained\"" } else { "" };
+        let row_class = if is_constrained {
+            " class=\"constrained\""
+        } else {
+            ""
+        };
 
         html.push_str(&format!(
             "<tr{row_class}><td>{indent}{linked_leaf}</td><td>{cardinality}</td><td><code>{type_str}</code></td><td>{ms_str}</td><td>{desc}"
@@ -345,15 +410,21 @@ fn generate_valueset_narrative(vs: &Value, config: &Config) -> String {
         html.push_str(&format!("<h4>Expansion ({total} codes)</h4>\n"));
 
         if let Some(contains) = expansion.get("contains").and_then(|c| c.as_array()) {
-            html.push_str(&format!("<table>\n<thead><tr><th>{}</th><th>{}</th><th>{}</th></tr></thead>\n<tbody>\n",
-                config.label("th_system"), config.label("th_code"), config.label("th_display")));
+            html.push_str(&format!(
+                "<table>\n<thead><tr><th>{}</th><th>{}</th><th>{}</th></tr></thead>\n<tbody>\n",
+                config.label("th_system"),
+                config.label("th_code"),
+                config.label("th_display")
+            ));
             for entry in contains {
                 let system = entry.get("system").and_then(|v| v.as_str()).unwrap_or("");
                 let code = entry.get("code").and_then(|v| v.as_str()).unwrap_or("");
                 let display = entry.get("display").and_then(|v| v.as_str()).unwrap_or("");
                 html.push_str(&format!(
                     "<tr><td><small>{}</small></td><td><code>{}</code></td><td>{}</td></tr>\n",
-                    link_url(system), escape_html(code), escape_html(display)
+                    link_url(system),
+                    escape_html(code),
+                    escape_html(display)
                 ));
             }
             html.push_str("</tbody>\n</table>\n");
@@ -361,7 +432,8 @@ fn generate_valueset_narrative(vs: &Value, config: &Config) -> String {
     }
 
     // Show compose
-    if let Some(include) = vs.get("compose")
+    if let Some(include) = vs
+        .get("compose")
         .and_then(|c| c.get("include"))
         .and_then(|i| i.as_array())
     {
@@ -371,14 +443,21 @@ fn generate_valueset_narrative(vs: &Value, config: &Config) -> String {
             html.push_str(&format!("<p>Include from {}</p>\n", link_url(system)));
 
             if let Some(concepts) = inc.get("concept").and_then(|c| c.as_array()) {
-                html.push_str(&format!("<table>\n<thead><tr><th>{}</th><th>{}</th></tr></thead>\n<tbody>\n",
-                    config.label("th_code"), config.label("th_display")));
+                html.push_str(&format!(
+                    "<table>\n<thead><tr><th>{}</th><th>{}</th></tr></thead>\n<tbody>\n",
+                    config.label("th_code"),
+                    config.label("th_display")
+                ));
                 for concept in concepts {
                     let code = concept.get("code").and_then(|v| v.as_str()).unwrap_or("");
-                    let display = concept.get("display").and_then(|v| v.as_str()).unwrap_or("");
+                    let display = concept
+                        .get("display")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("");
                     html.push_str(&format!(
                         "<tr><td><code>{}</code></td><td>{}</td></tr>\n",
-                        escape_html(code), escape_html(display)
+                        escape_html(code),
+                        escape_html(display)
                     ));
                 }
                 html.push_str("</tbody>\n</table>\n");
@@ -387,12 +466,17 @@ fn generate_valueset_narrative(vs: &Value, config: &Config) -> String {
             // Filters
             if let Some(filters) = inc.get("filter").and_then(|f| f.as_array()) {
                 for filter in filters {
-                    let property = filter.get("property").and_then(|v| v.as_str()).unwrap_or("");
+                    let property = filter
+                        .get("property")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("");
                     let op = filter.get("op").and_then(|v| v.as_str()).unwrap_or("");
                     let value = filter.get("value").and_then(|v| v.as_str()).unwrap_or("");
                     html.push_str(&format!(
                         "<p><small>Filter: {} {} {}</small></p>\n",
-                        escape_html(property), escape_html(op), escape_html(value)
+                        escape_html(property),
+                        escape_html(op),
+                        escape_html(value)
                     ));
                 }
             }
@@ -420,8 +504,12 @@ fn generate_codesystem_narrative(cs: &Value, config: &Config) -> String {
     html.push_str("</p>\n");
 
     if let Some(concepts) = cs.get("concept").and_then(|c| c.as_array()) {
-        html.push_str(&format!("<table>\n<thead><tr><th>{}</th><th>{}</th><th>{}</th></tr></thead>\n<tbody>\n",
-            config.label("th_code"), config.label("th_display"), config.label("th_definition")));
+        html.push_str(&format!(
+            "<table>\n<thead><tr><th>{}</th><th>{}</th><th>{}</th></tr></thead>\n<tbody>\n",
+            config.label("th_code"),
+            config.label("th_display"),
+            config.label("th_definition")
+        ));
         render_concepts(concepts, &mut html, 0);
         html.push_str("</tbody>\n</table>\n");
     }
@@ -433,11 +521,19 @@ fn render_concepts(concepts: &[Value], html: &mut String, depth: usize) {
     let indent = "&nbsp;&nbsp;".repeat(depth);
     for concept in concepts {
         let code = concept.get("code").and_then(|v| v.as_str()).unwrap_or("");
-        let display = concept.get("display").and_then(|v| v.as_str()).unwrap_or("");
-        let definition = concept.get("definition").and_then(|v| v.as_str()).unwrap_or("");
+        let display = concept
+            .get("display")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let definition = concept
+            .get("definition")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
         html.push_str(&format!(
             "<tr><td>{indent}<code>{}</code></td><td>{}</td><td>{}</td></tr>\n",
-            escape_html(code), escape_html(display), escape_html(definition)
+            escape_html(code),
+            escape_html(display),
+            escape_html(definition)
         ));
         if let Some(children) = concept.get("concept").and_then(|c| c.as_array()) {
             render_concepts(children, html, depth + 1);
@@ -476,11 +572,13 @@ fn render_element_table(
         let fallback = snapshot_lookup.get(path).copied();
 
         // Cardinality: use element value, fall back to snapshot
-        let min = element.get("min")
+        let min = element
+            .get("min")
             .or_else(|| fallback.and_then(|f| f.get("min")))
             .map(|v| v.to_string())
             .unwrap_or_default();
-        let max = element.get("max")
+        let max = element
+            .get("max")
             .or_else(|| fallback.and_then(|f| f.get("max")))
             .and_then(|v| v.as_str())
             .unwrap_or("");
@@ -501,28 +599,39 @@ fn render_element_table(
         };
 
         // Must support: use element value, fall back to snapshot
-        let must_support = element.get("mustSupport")
+        let must_support = element
+            .get("mustSupport")
             .or_else(|| fallback.and_then(|f| f.get("mustSupport")))
             .and_then(|v| v.as_bool())
             .unwrap_or(false);
         let ms_str = if must_support { "Y" } else { "" };
 
         let short = element.get("short").and_then(|v| v.as_str()).unwrap_or("");
-        let definition = element.get("definition").and_then(|v| v.as_str()).unwrap_or("");
+        let definition = element
+            .get("definition")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
         let desc = escape_html(if !short.is_empty() { short } else { definition });
 
         let binding = element.get("binding").and_then(|b| {
             let strength = b.get("strength").and_then(|v| v.as_str()).unwrap_or("");
             let vs = b.get("valueSet").and_then(|v| v.as_str()).unwrap_or("");
             if !strength.is_empty() {
-                let vs_link = if vs.is_empty() { String::new() } else { link_url(vs) };
+                let vs_link = if vs.is_empty() {
+                    String::new()
+                } else {
+                    link_url(vs)
+                };
                 Some((vs_link, escape_html(strength)))
             } else {
                 None
             }
         });
 
-        let slice_name = element.get("sliceName").and_then(|v| v.as_str()).unwrap_or("");
+        let slice_name = element
+            .get("sliceName")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
         let has_slicing = element.get("slicing").is_some();
 
         let depth = path.matches('.').count();
@@ -539,7 +648,9 @@ fn render_element_table(
         let connector = if depth > 0 {
             let left = 0.375 + (depth - 1) as f64 * step;
             let width = step * 0.5;
-            format!("<span class=\"el-connector\" style=\"left:{left:.3}rem;width:{width:.3}rem\"></span>")
+            format!(
+                "<span class=\"el-connector\" style=\"left:{left:.3}rem;width:{width:.3}rem\"></span>"
+            )
         } else {
             String::new()
         };
@@ -572,7 +683,9 @@ fn render_element_table(
             if vs_link.is_empty() {
                 html.push_str(&format!("<br/><small>Binding: {strength}</small>"));
             } else {
-                html.push_str(&format!("<br/><small>Binding: {vs_link} ({strength})</small>"));
+                html.push_str(&format!(
+                    "<br/><small>Binding: {vs_link} ({strength})</small>"
+                ));
             }
         }
 
@@ -600,8 +713,14 @@ fn generate_bindings_summary(sd: &Value, config: &Config) -> String {
     for element in elements {
         if let Some(binding) = element.get("binding") {
             let path = element.get("path").and_then(|v| v.as_str()).unwrap_or("");
-            let strength = binding.get("strength").and_then(|v| v.as_str()).unwrap_or("");
-            let vs_url = binding.get("valueSet").and_then(|v| v.as_str()).unwrap_or("");
+            let strength = binding
+                .get("strength")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let vs_url = binding
+                .get("valueSet")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
             if !strength.is_empty() {
                 let strength_class = match strength {
                     "required" => "binding-required",
@@ -656,11 +775,24 @@ fn generate_constraints_summary(sd: &Value, config: &Config) -> String {
         if let Some(constraints) = element.get("constraint").and_then(|c| c.as_array()) {
             for constraint in constraints {
                 let key = constraint.get("key").and_then(|v| v.as_str()).unwrap_or("");
-                let severity = constraint.get("severity").and_then(|v| v.as_str()).unwrap_or("");
-                let human = constraint.get("human").and_then(|v| v.as_str()).unwrap_or("");
-                let expression = constraint.get("expression").and_then(|v| v.as_str()).unwrap_or("");
+                let severity = constraint
+                    .get("severity")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                let human = constraint
+                    .get("human")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                let expression = constraint
+                    .get("expression")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
 
-                let sev_class = if severity == "error" { "badge-error" } else { "badge-warning" };
+                let sev_class = if severity == "error" {
+                    "badge-error"
+                } else {
+                    "badge-warning"
+                };
 
                 rows.push(format!(
                     "<tr><td><code>{}</code></td><td><code>{}</code></td><td><span class=\"badge {}\">{}</span></td><td>{}</td><td><code>{}</code></td></tr>\n",
@@ -710,7 +842,8 @@ fn generate_context_summary(sd: &Value, _config: &Config) -> String {
         let expression = ctx.get("expression").and_then(|v| v.as_str()).unwrap_or("");
         html.push_str(&format!(
             "<tr><td>{}</td><td><code>{}</code></td></tr>\n",
-            escape_html(ctx_type), escape_html(expression)
+            escape_html(ctx_type),
+            escape_html(expression)
         ));
     }
     html.push_str("</tbody>\n</table>\n");
@@ -722,7 +855,8 @@ fn generate_searchparameter_narrative(sp: &Value, _config: &Config) -> String {
     let code = sp.get("code").and_then(|v| v.as_str()).unwrap_or("");
     let sp_type = sp.get("type").and_then(|v| v.as_str()).unwrap_or("");
     let expression = sp.get("expression").and_then(|v| v.as_str()).unwrap_or("");
-    let bases: Vec<&str> = sp.get("base")
+    let bases: Vec<&str> = sp
+        .get("base")
         .and_then(|b| b.as_array())
         .map(|arr| arr.iter().filter_map(|v| v.as_str()).collect())
         .unwrap_or_default();
@@ -735,28 +869,53 @@ fn generate_searchparameter_narrative(sp: &Value, _config: &Config) -> String {
 
     html.push_str("<table class=\"sd-meta\">\n");
     if !code.is_empty() {
-        html.push_str(&format!("<tr><th>Code</th><td><code>{}</code></td></tr>\n", escape_html(code)));
+        html.push_str(&format!(
+            "<tr><th>Code</th><td><code>{}</code></td></tr>\n",
+            escape_html(code)
+        ));
     }
     if !bases.is_empty() {
-        let base_links: Vec<String> = bases.iter()
-            .map(|b| format!("<a href=\"http://hl7.org/fhir/R4/{}.html\">{}</a>", b.to_lowercase(), b))
+        let base_links: Vec<String> = bases
+            .iter()
+            .map(|b| {
+                format!(
+                    "<a href=\"http://hl7.org/fhir/R4/{}.html\">{}</a>",
+                    b.to_lowercase(),
+                    b
+                )
+            })
             .collect();
-        html.push_str(&format!("<tr><th>Base</th><td>{}</td></tr>\n", base_links.join(", ")));
+        html.push_str(&format!(
+            "<tr><th>Base</th><td>{}</td></tr>\n",
+            base_links.join(", ")
+        ));
     }
     if !sp_type.is_empty() {
-        html.push_str(&format!("<tr><th>Type</th><td>{}</td></tr>\n", escape_html(sp_type)));
+        html.push_str(&format!(
+            "<tr><th>Type</th><td>{}</td></tr>\n",
+            escape_html(sp_type)
+        ));
     }
     html.push_str("</table>\n");
 
     if !expression.is_empty() {
-        html.push_str(&format!("<h4>Expression</h4>\n<pre><code>{}</code></pre>\n", escape_html(expression)));
+        html.push_str(&format!(
+            "<h4>Expression</h4>\n<pre><code>{}</code></pre>\n",
+            escape_html(expression)
+        ));
     }
 
     html
 }
 
 fn generate_generic_narrative(resource: &Value) -> String {
-    let resource_type = resource.get("resourceType").and_then(|v| v.as_str()).unwrap_or("Unknown");
-    let id = resource.get("id").and_then(|v| v.as_str()).unwrap_or("unknown");
+    let resource_type = resource
+        .get("resourceType")
+        .and_then(|v| v.as_str())
+        .unwrap_or("Unknown");
+    let id = resource
+        .get("id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("unknown");
     format!("<h3>{resource_type}/{id}</h3>\n")
 }

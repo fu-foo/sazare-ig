@@ -2,8 +2,8 @@ use std::process::Command;
 
 #[test]
 fn build_minimal_ig() {
-    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/minimal-ig");
+    let fixture =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/minimal-ig");
 
     // Create a temp copy so we don't mutate the fixture
     let tmp = tempfile::tempdir().expect("failed to create tempdir");
@@ -23,7 +23,11 @@ fn build_minimal_ig() {
         .output()
         .expect("failed to run sazare-ig");
 
-    assert!(output.status.success(), "sazare-ig build exited with {}", output.status);
+    assert!(
+        output.status.success(),
+        "sazare-ig build exited with {}",
+        output.status
+    );
     assert!(output_dir.exists(), "output/ directory was not created");
     assert!(
         output_dir.join("index.html").exists(),
@@ -38,12 +42,14 @@ fn build_minimal_ig() {
     assert!(
         all_output.contains("Required element") && all_output.contains("name"),
         "Expected validation error for missing 'name' in bad example patient.\nstdout:\n{}\nstderr:\n{}",
-        stdout, stderr
+        stdout,
+        stderr
     );
     assert!(
         all_output.contains("Required element") && all_output.contains("birthDate"),
         "Expected validation error for missing 'birthDate' in bad example patient.\nstdout:\n{}\nstderr:\n{}",
-        stdout, stderr
+        stdout,
+        stderr
     );
 }
 

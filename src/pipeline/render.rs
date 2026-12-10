@@ -11,14 +11,43 @@ fn insert_common_context(context: &mut Context, project: &IgProject, custom_css:
 
     // Labels as a nested object to avoid naming conflicts with content variables
     let label_keys = [
-        "home", "built_with", "artifacts", "introduction", "snapshot", "differential",
-        "bindings", "constraints", "notes", "json", "snapshot_hint",
-        "differential_hint", "profiles", "extensions", "valuesets", "codesystems",
-        "searchparameters", "examples", "other_resources", "pages",
-        "context", "th_name", "th_url", "th_type",
-        "th_path", "th_cardinality", "th_must_support", "th_description",
-        "th_code", "th_display", "th_definition", "th_system",
-        "th_strength", "th_valueset", "th_key", "th_severity", "th_expression",
+        "home",
+        "built_with",
+        "artifacts",
+        "introduction",
+        "snapshot",
+        "differential",
+        "bindings",
+        "constraints",
+        "notes",
+        "json",
+        "snapshot_hint",
+        "differential_hint",
+        "profiles",
+        "extensions",
+        "valuesets",
+        "codesystems",
+        "searchparameters",
+        "examples",
+        "other_resources",
+        "pages",
+        "context",
+        "th_name",
+        "th_url",
+        "th_type",
+        "th_path",
+        "th_cardinality",
+        "th_must_support",
+        "th_description",
+        "th_code",
+        "th_display",
+        "th_definition",
+        "th_system",
+        "th_strength",
+        "th_valueset",
+        "th_key",
+        "th_severity",
+        "th_expression",
     ];
     let labels: std::collections::HashMap<&str, &str> = label_keys
         .iter()
@@ -45,17 +74,41 @@ pub fn render(project: &IgProject, output_dir: &Path) -> Result<()> {
 
     // Render StructureDefinition pages
     for sd in project.resources_of_type("StructureDefinition") {
-        render_resource_page(project, &tera, sd, "profile.html", output_dir, &link_refs, &custom_css)?;
+        render_resource_page(
+            project,
+            &tera,
+            sd,
+            "profile.html",
+            output_dir,
+            &link_refs,
+            &custom_css,
+        )?;
     }
 
     // Render ValueSet pages
     for vs in project.resources_of_type("ValueSet") {
-        render_resource_page(project, &tera, vs, "valueset.html", output_dir, &link_refs, &custom_css)?;
+        render_resource_page(
+            project,
+            &tera,
+            vs,
+            "valueset.html",
+            output_dir,
+            &link_refs,
+            &custom_css,
+        )?;
     }
 
     // Render CodeSystem pages
     for cs in project.resources_of_type("CodeSystem") {
-        render_resource_page(project, &tera, cs, "codesystem.html", output_dir, &link_refs, &custom_css)?;
+        render_resource_page(
+            project,
+            &tera,
+            cs,
+            "codesystem.html",
+            output_dir,
+            &link_refs,
+            &custom_css,
+        )?;
     }
 
     // Render all other resource types with generic template
@@ -65,13 +118,29 @@ pub fn render(project: &IgProject, output_dir: &Path) -> Result<()> {
             continue;
         }
         for resource in resources {
-            render_resource_page(project, &tera, resource, "resource.html", output_dir, &link_refs, &custom_css)?;
+            render_resource_page(
+                project,
+                &tera,
+                resource,
+                "resource.html",
+                output_dir,
+                &link_refs,
+                &custom_css,
+            )?;
         }
     }
 
     // Render example resource pages
     for example in &project.examples {
-        render_resource_page(project, &tera, example, "resource.html", output_dir, &link_refs, &custom_css)?;
+        render_resource_page(
+            project,
+            &tera,
+            example,
+            "resource.html",
+            output_dir,
+            &link_refs,
+            &custom_css,
+        )?;
     }
 
     // Render markdown pages
@@ -90,16 +159,30 @@ fn load_templates() -> Result<Tera> {
         ("base.html", include_str!("../../templates/base.html")),
         ("index.html", include_str!("../../templates/index.html")),
         ("profile.html", include_str!("../../templates/profile.html")),
-        ("valueset.html", include_str!("../../templates/valueset.html")),
-        ("codesystem.html", include_str!("../../templates/codesystem.html")),
+        (
+            "valueset.html",
+            include_str!("../../templates/valueset.html"),
+        ),
+        (
+            "codesystem.html",
+            include_str!("../../templates/codesystem.html"),
+        ),
         ("page.html", include_str!("../../templates/page.html")),
-        ("resource.html", include_str!("../../templates/resource.html")),
+        (
+            "resource.html",
+            include_str!("../../templates/resource.html"),
+        ),
     ])?;
 
     Ok(tera)
 }
 
-fn render_index(project: &IgProject, tera: &Tera, output_dir: &Path, custom_css: &Option<String>) -> Result<()> {
+fn render_index(
+    project: &IgProject,
+    tera: &Tera,
+    output_dir: &Path,
+    custom_css: &Option<String>,
+) -> Result<()> {
     let mut context = Context::new();
     insert_common_context(&mut context, project, custom_css);
     context.insert("ig_version", project.version());
@@ -134,7 +217,8 @@ fn render_index(project: &IgProject, tera: &Tera, output_dir: &Path, custom_css:
         .iter()
         .map(|sp| {
             let id = sp.get("id").and_then(|v| v.as_str()).unwrap_or("unknown");
-            let base: Vec<&str> = sp.get("base")
+            let base: Vec<&str> = sp
+                .get("base")
                 .and_then(|b| b.as_array())
                 .map(|arr| arr.iter().filter_map(|v| v.as_str()).collect())
                 .unwrap_or_default();
@@ -158,7 +242,10 @@ fn render_index(project: &IgProject, tera: &Tera, output_dir: &Path, custom_css:
         .examples
         .iter()
         .map(|ex| {
-            let rt = ex.get("resourceType").and_then(|v| v.as_str()).unwrap_or("Unknown");
+            let rt = ex
+                .get("resourceType")
+                .and_then(|v| v.as_str())
+                .unwrap_or("Unknown");
             let id = ex.get("id").and_then(|v| v.as_str()).unwrap_or("unknown");
             serde_json::json!({
                 "resource_type": rt,
@@ -183,7 +270,12 @@ fn render_index(project: &IgProject, tera: &Tera, output_dir: &Path, custom_css:
         .collect();
 
     // Collect other resource types (exclude specialized ones)
-    let specialized_types = ["StructureDefinition", "ValueSet", "CodeSystem", "SearchParameter"];
+    let specialized_types = [
+        "StructureDefinition",
+        "ValueSet",
+        "CodeSystem",
+        "SearchParameter",
+    ];
     let mut other_resources: Vec<serde_json::Value> = Vec::new();
     for (resource_type, resources) in &project.resources {
         if specialized_types.contains(&resource_type.as_str()) {
@@ -239,13 +331,40 @@ fn render_resource_page(
     insert_common_context(&mut context, project, custom_css);
     context.insert("resource_type", resource_type);
     context.insert("id", id);
-    context.insert("name", resource.get("name").and_then(|v| v.as_str()).unwrap_or(id));
-    context.insert("title", resource.get("title").and_then(|v| v.as_str()).unwrap_or(id));
-    context.insert("status", resource.get("status").and_then(|v| v.as_str()).unwrap_or("unknown"));
-    context.insert("url", resource.get("url").and_then(|v| v.as_str()).unwrap_or(""));
-    context.insert("description", resource.get("description").and_then(|v| v.as_str()).unwrap_or(""));
-    context.insert("narrative", &narrative::generate_narrative(resource, &project.config));
-    context.insert("json_content", &serde_json::to_string_pretty(resource).unwrap_or_default());
+    context.insert(
+        "name",
+        resource.get("name").and_then(|v| v.as_str()).unwrap_or(id),
+    );
+    context.insert(
+        "title",
+        resource.get("title").and_then(|v| v.as_str()).unwrap_or(id),
+    );
+    context.insert(
+        "status",
+        resource
+            .get("status")
+            .and_then(|v| v.as_str())
+            .unwrap_or("unknown"),
+    );
+    context.insert(
+        "url",
+        resource.get("url").and_then(|v| v.as_str()).unwrap_or(""),
+    );
+    context.insert(
+        "description",
+        resource
+            .get("description")
+            .and_then(|v| v.as_str())
+            .unwrap_or(""),
+    );
+    context.insert(
+        "narrative",
+        &narrative::generate_narrative(resource, &project.config),
+    );
+    context.insert(
+        "json_content",
+        &serde_json::to_string_pretty(resource).unwrap_or_default(),
+    );
 
     // For StructureDefinitions, generate sectioned content
     if resource_type == "StructureDefinition" {
@@ -272,7 +391,10 @@ fn render_resource_page(
                         .unwrap_or(false)
                 })
                 .map(|ex| {
-                    let rt = ex.get("resourceType").and_then(|v| v.as_str()).unwrap_or("Unknown");
+                    let rt = ex
+                        .get("resourceType")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("Unknown");
                     let ex_id = ex.get("id").and_then(|v| v.as_str()).unwrap_or("unknown");
                     serde_json::json!({
                         "resource_type": rt,
@@ -290,8 +412,16 @@ fn render_resource_page(
     // Render intro/notes markdown if available
     let key = format!("{}-{}", resource_type, id);
     let (intro_html, notes_html) = if let Some(intro_notes) = project.intro_notes.get(&key) {
-        let intro = intro_notes.intro.as_ref().map(|md| render_md_with_links(md, link_refs)).unwrap_or_default();
-        let notes = intro_notes.notes.as_ref().map(|md| render_md_with_links(md, link_refs)).unwrap_or_default();
+        let intro = intro_notes
+            .intro
+            .as_ref()
+            .map(|md| render_md_with_links(md, link_refs))
+            .unwrap_or_default();
+        let notes = intro_notes
+            .notes
+            .as_ref()
+            .map(|md| render_md_with_links(md, link_refs))
+            .unwrap_or_default();
         (intro, notes)
     } else {
         (String::new(), String::new())
@@ -392,8 +522,14 @@ fn load_link_references_cached(project: &IgProject) -> String {
 }
 
 fn resource_summary(resource: &serde_json::Value) -> serde_json::Value {
-    let resource_type = resource.get("resourceType").and_then(|v| v.as_str()).unwrap_or("Unknown");
-    let id = resource.get("id").and_then(|v| v.as_str()).unwrap_or("unknown");
+    let resource_type = resource
+        .get("resourceType")
+        .and_then(|v| v.as_str())
+        .unwrap_or("Unknown");
+    let id = resource
+        .get("id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("unknown");
     serde_json::json!({
         "id": id,
         "name": resource.get("name").and_then(|v| v.as_str()).unwrap_or(id),

@@ -42,7 +42,10 @@ impl std::fmt::Display for ValidationIssue {
 }
 
 /// Validate all resources in the IG project
-pub fn validate(project: &IgProject, terminology: Option<&TerminologyService>) -> Vec<ValidationIssue> {
+pub fn validate(
+    project: &IgProject,
+    terminology: Option<&TerminologyService>,
+) -> Vec<ValidationIssue> {
     let mut issues = Vec::new();
     let config = &project.config;
 
@@ -79,14 +82,21 @@ pub fn validate(project: &IgProject, terminology: Option<&TerminologyService>) -
 
     // Validate example/instance resources against their claimed profiles
     for example in &project.examples {
-        let rt = example.get("resourceType").and_then(|v| v.as_str()).unwrap_or("Unknown");
-        let id = example.get("id").and_then(|v| v.as_str()).unwrap_or("unknown");
+        let rt = example
+            .get("resourceType")
+            .and_then(|v| v.as_str())
+            .unwrap_or("Unknown");
+        let id = example
+            .get("id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("unknown");
 
         // Determine which profile(s) to validate against
         let mut profile_urls: Vec<String> = Vec::new();
 
         // Check meta.profile
-        if let Some(profiles) = example.get("meta")
+        if let Some(profiles) = example
+            .get("meta")
             .and_then(|m| m.get("profile"))
             .and_then(|p| p.as_array())
         {
@@ -108,14 +118,26 @@ pub fn validate(project: &IgProject, terminology: Option<&TerminologyService>) -
         for profile_url in &profile_urls {
             if let Some(elements) = profile_map.get(profile_url.as_str()) {
                 issues.extend(validate_instance_against_profile(
-                    example, rt, id, profile_url, elements, terminology, config,
+                    example,
+                    rt,
+                    id,
+                    profile_url,
+                    elements,
+                    terminology,
+                    config,
                 ));
             }
         }
     }
 
-    let error_count = issues.iter().filter(|i| i.severity == Severity::Error).count();
-    let warn_count = issues.iter().filter(|i| i.severity == Severity::Warning).count();
+    let error_count = issues
+        .iter()
+        .filter(|i| i.severity == Severity::Error)
+        .count();
+    let warn_count = issues
+        .iter()
+        .filter(|i| i.severity == Severity::Warning)
+        .count();
     tracing::info!(
         "Validation: {} errors, {} warnings",
         error_count,
@@ -145,9 +167,16 @@ fn validate_ig_resource(ig: &Value, config: &Config) -> Vec<ValidationIssue> {
     issues
 }
 
-fn validate_resource(resource_type: &str, resource: &Value, config: &Config) -> Vec<ValidationIssue> {
+fn validate_resource(
+    resource_type: &str,
+    resource: &Value,
+    config: &Config,
+) -> Vec<ValidationIssue> {
     let mut issues = Vec::new();
-    let id = resource.get("id").and_then(|v| v.as_str()).unwrap_or("unknown");
+    let id = resource
+        .get("id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("unknown");
 
     // Check resourceType is present and matches
     match resource.get("resourceType").and_then(|v| v.as_str()) {
@@ -166,10 +195,10 @@ fn validate_resource(resource_type: &str, resource: &Value, config: &Config) -> 
                 resource_id: id.to_string(),
                 resource_type: resource_type.to_string(),
                 path: "resourceType".to_string(),
-                message: config.format_message("resource_type_mismatch", &[
-                    ("expected", resource_type),
-                    ("actual", rt),
-                ]),
+                message: config.format_message(
+                    "resource_type_mismatch",
+                    &[("expected", resource_type), ("actual", rt)],
+                ),
             });
         }
         _ => {}
@@ -177,9 +206,15 @@ fn validate_resource(resource_type: &str, resource: &Value, config: &Config) -> 
 
     // Only validate conformance resources (not instance/example resources)
     let conformance_types = [
-        "StructureDefinition", "ValueSet", "CodeSystem", "CapabilityStatement",
-        "SearchParameter", "OperationDefinition",
-        "ImplementationGuide", "ConceptMap", "CompartmentDefinition",
+        "StructureDefinition",
+        "ValueSet",
+        "CodeSystem",
+        "CapabilityStatement",
+        "SearchParameter",
+        "OperationDefinition",
+        "ImplementationGuide",
+        "ConceptMap",
+        "CompartmentDefinition",
     ];
 
     // NamingSystem has no canonical URL by spec design
@@ -198,7 +233,15 @@ fn validate_resource(resource_type: &str, resource: &Value, config: &Config) -> 
                 resource,
                 resource_type,
                 id,
-                &["url", "name", "status", "kind", "abstract", "type", "baseDefinition"],
+                &[
+                    "url",
+                    "name",
+                    "status",
+                    "kind",
+                    "abstract",
+                    "type",
+                    "baseDefinition",
+                ],
                 config,
             ));
 
@@ -278,11 +321,14 @@ fn check_value_constraints(
                 resource_id: id.to_string(),
                 resource_type: resource_type.to_string(),
                 path: "status".to_string(),
-                message: config.format_message("invalid_value", &[
-                    ("field", "status"),
-                    ("value", status),
-                    ("allowed", &PUBLICATION_STATUS.join(", ")),
-                ]),
+                message: config.format_message(
+                    "invalid_value",
+                    &[
+                        ("field", "status"),
+                        ("value", status),
+                        ("allowed", &PUBLICATION_STATUS.join(", ")),
+                    ],
+                ),
             });
         }
     }
@@ -297,11 +343,14 @@ fn check_value_constraints(
                     resource_id: id.to_string(),
                     resource_type: resource_type.to_string(),
                     path: "kind".to_string(),
-                    message: config.format_message("invalid_value", &[
-                        ("field", "kind"),
-                        ("value", kind),
-                        ("allowed", &SD_KIND.join(", ")),
-                    ]),
+                    message: config.format_message(
+                        "invalid_value",
+                        &[
+                            ("field", "kind"),
+                            ("value", kind),
+                            ("allowed", &SD_KIND.join(", ")),
+                        ],
+                    ),
                 });
             }
         }
@@ -315,11 +364,14 @@ fn check_value_constraints(
                     resource_id: id.to_string(),
                     resource_type: resource_type.to_string(),
                     path: "derivation".to_string(),
-                    message: config.format_message("invalid_value", &[
-                        ("field", "derivation"),
-                        ("value", derivation),
-                        ("allowed", &SD_DERIVATION.join(", ")),
-                    ]),
+                    message: config.format_message(
+                        "invalid_value",
+                        &[
+                            ("field", "derivation"),
+                            ("value", derivation),
+                            ("allowed", &SD_DERIVATION.join(", ")),
+                        ],
+                    ),
                 });
             }
         }
@@ -344,14 +396,25 @@ fn check_value_constraints(
             .and_then(|e| e.as_array())
         {
             for element in elements {
-                issues.extend(check_element_constraints(element, resource_type, id, config));
+                issues.extend(check_element_constraints(
+                    element,
+                    resource_type,
+                    id,
+                    config,
+                ));
             }
         }
     }
 
     // CodeSystem-specific constraints
     if resource_type == "CodeSystem" {
-        const CS_CONTENT: &[&str] = &["not-present", "example", "fragment", "complete", "supplement"];
+        const CS_CONTENT: &[&str] = &[
+            "not-present",
+            "example",
+            "fragment",
+            "complete",
+            "supplement",
+        ];
         if let Some(content) = resource.get("content").and_then(|v| v.as_str()) {
             if !CS_CONTENT.contains(&content) {
                 issues.push(ValidationIssue {
@@ -359,11 +422,14 @@ fn check_value_constraints(
                     resource_id: id.to_string(),
                     resource_type: resource_type.to_string(),
                     path: "content".to_string(),
-                    message: config.format_message("invalid_value", &[
-                        ("field", "content"),
-                        ("value", content),
-                        ("allowed", &CS_CONTENT.join(", ")),
-                    ]),
+                    message: config.format_message(
+                        "invalid_value",
+                        &[
+                            ("field", "content"),
+                            ("value", content),
+                            ("allowed", &CS_CONTENT.join(", ")),
+                        ],
+                    ),
                 });
             }
         }
@@ -420,10 +486,10 @@ fn check_element_constraints(
                     resource_id: id.to_string(),
                     resource_type: resource_type.to_string(),
                     path: format!("{}.min/max", path),
-                    message: config.format_message("min_greater_than_max", &[
-                        ("min", &min.to_string()),
-                        ("max", &max.to_string()),
-                    ]),
+                    message: config.format_message(
+                        "min_greater_than_max",
+                        &[("min", &min.to_string()), ("max", &max.to_string())],
+                    ),
                 });
             }
         }
@@ -439,11 +505,14 @@ fn check_element_constraints(
                     resource_id: id.to_string(),
                     resource_type: resource_type.to_string(),
                     path: format!("{}.binding.strength", path),
-                    message: config.format_message("invalid_value", &[
-                        ("field", "binding strength"),
-                        ("value", strength),
-                        ("allowed", &BINDING_STRENGTH.join(", ")),
-                    ]),
+                    message: config.format_message(
+                        "invalid_value",
+                        &[
+                            ("field", "binding strength"),
+                            ("value", strength),
+                            ("allowed", &BINDING_STRENGTH.join(", ")),
+                        ],
+                    ),
                 });
             }
         }
@@ -460,7 +529,10 @@ fn validate_bindings(
     config: &Config,
 ) -> Vec<ValidationIssue> {
     let mut issues = Vec::new();
-    let id = resource.get("id").and_then(|v| v.as_str()).unwrap_or("unknown");
+    let id = resource
+        .get("id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("unknown");
 
     match resource_type {
         "StructureDefinition" => {
@@ -475,10 +547,18 @@ fn validate_bindings(
                     let path = element.get("path").and_then(|v| v.as_str()).unwrap_or("");
 
                     if let Some(binding) = element.get("binding") {
-                        let strength = binding.get("strength").and_then(|v| v.as_str()).unwrap_or("");
-                        let vs_url = binding.get("valueSet").and_then(|v| v.as_str()).unwrap_or("");
+                        let strength = binding
+                            .get("strength")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("");
+                        let vs_url = binding
+                            .get("valueSet")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("");
 
-                        if !vs_url.is_empty() && (strength == "required" || strength == "extensible") {
+                        if !vs_url.is_empty()
+                            && (strength == "required" || strength == "extensible")
+                        {
                             // Strip version suffix (e.g., "url|4.0.1" -> "url")
                             let vs_url_clean = vs_url.split('|').next().unwrap_or(vs_url);
 
@@ -492,10 +572,10 @@ fn validate_bindings(
                                     resource_id: id.to_string(),
                                     resource_type: resource_type.to_string(),
                                     path: format!("{}.binding.valueSet", path),
-                                    message: config.format_message("unresolved_valueset", &[
-                                        ("url", vs_url),
-                                        ("strength", strength),
-                                    ]),
+                                    message: config.format_message(
+                                        "unresolved_valueset",
+                                        &[("url", vs_url), ("strength", strength)],
+                                    ),
                                 });
                             }
                         }
@@ -528,10 +608,10 @@ fn validate_bindings(
                                         resource_id: id.to_string(),
                                         resource_type: resource_type.to_string(),
                                         path: format!("compose.include[system={}].concept", system),
-                                        message: config.format_message("code_not_found", &[
-                                            ("code", code),
-                                            ("system", system),
-                                        ]),
+                                        message: config.format_message(
+                                            "code_not_found",
+                                            &[("code", code), ("system", system)],
+                                        ),
                                     });
                                 }
                             }
@@ -728,14 +808,27 @@ fn validate_instance_against_profile(
         // Binding validation for coded elements
         if let Some(ts) = terminology {
             if let Some(binding) = element.get("binding") {
-                let strength = binding.get("strength").and_then(|v| v.as_str()).unwrap_or("");
-                let vs_url = binding.get("valueSet").and_then(|v| v.as_str()).unwrap_or("");
+                let strength = binding
+                    .get("strength")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                let vs_url = binding
+                    .get("valueSet")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
 
                 if !vs_url.is_empty() && (strength == "required" || strength == "extensible") {
                     let vs_url_clean = vs_url.split('|').next().unwrap_or(vs_url);
                     issues.extend(validate_coded_value(
-                        value, ts, vs_url_clean, strength, path,
-                        resource_type, id, profile_url, config,
+                        value,
+                        ts,
+                        vs_url_clean,
+                        strength,
+                        path,
+                        resource_type,
+                        id,
+                        profile_url,
+                        config,
                     ));
                 }
             }
@@ -744,11 +837,13 @@ fn validate_instance_against_profile(
         // Reference type validation
         if let Some(types) = element.get("type").and_then(|t| t.as_array()) {
             for type_entry in types {
-                let code = type_entry.get("code").and_then(|v| v.as_str()).unwrap_or("");
+                let code = type_entry
+                    .get("code")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
                 if code == "Reference" {
-                    if let Some(target_profiles) = type_entry
-                        .get("targetProfile")
-                        .and_then(|t| t.as_array())
+                    if let Some(target_profiles) =
+                        type_entry.get("targetProfile").and_then(|t| t.as_array())
                     {
                         issues.extend(validate_reference_type(
                             value,
@@ -857,8 +952,16 @@ fn extract_codings(value: &Value) -> Vec<(String, String)> {
     // CodeableConcept: has "coding" array
     if let Some(coding_array) = value.get("coding").and_then(|c| c.as_array()) {
         for coding in coding_array {
-            let system = coding.get("system").and_then(|v| v.as_str()).unwrap_or("").to_string();
-            let code = coding.get("code").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            let system = coding
+                .get("system")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+            let code = coding
+                .get("code")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
             if !code.is_empty() {
                 codings.push((system, code));
             }
@@ -868,7 +971,11 @@ fn extract_codings(value: &Value) -> Vec<(String, String)> {
 
     // Single Coding object
     if let Some(code) = value.get("code").and_then(|v| v.as_str()) {
-        let system = value.get("system").and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let system = value
+            .get("system")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
         codings.push((system, code.to_string()));
     }
 
