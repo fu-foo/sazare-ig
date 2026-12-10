@@ -50,8 +50,8 @@ impl IgProject {
         // then classify non-IG resources as examples vs conformance.
         let mut all_resources: Vec<(String, Value)> = Vec::new();
         if resources_dir.exists() {
-            for entry in std::fs::read_dir(&resources_dir)
-                .map_err(|e| crate::error::Error::Io(e))?
+            for entry in
+                std::fs::read_dir(&resources_dir).map_err(|e| crate::error::Error::Io(e))?
             {
                 let entry = entry.map_err(|e| crate::error::Error::Io(e))?;
                 let path = entry.path();
@@ -60,10 +60,10 @@ impl IgProject {
                     continue;
                 }
 
-                let content = std::fs::read_to_string(&path)
-                    .map_err(|e| crate::error::Error::Io(e))?;
-                let value: Value = serde_json::from_str(&content)
-                    .map_err(|e| crate::error::Error::Json(e))?;
+                let content =
+                    std::fs::read_to_string(&path).map_err(|e| crate::error::Error::Io(e))?;
+                let value: Value =
+                    serde_json::from_str(&content).map_err(|e| crate::error::Error::Json(e))?;
 
                 let resource_type = value
                     .get("resourceType")
@@ -110,8 +110,7 @@ impl IgProject {
         for (resource_type, value) in all_resources {
             let id = value.get("id").and_then(|v| v.as_str()).unwrap_or("");
             let ref_string = format!("{}/{}", resource_type, id);
-            let is_example =
-                example_refs.contains(&ref_string) || id.contains("example");
+            let is_example = example_refs.contains(&ref_string) || id.contains("example");
 
             if is_example {
                 examples.push(value);
@@ -129,8 +128,8 @@ impl IgProject {
         // Load page content from input/pagecontent/
         let mut pages = Vec::new();
         if pagecontent_dir.exists() {
-            for entry in std::fs::read_dir(&pagecontent_dir)
-                .map_err(|e| crate::error::Error::Io(e))?
+            for entry in
+                std::fs::read_dir(&pagecontent_dir).map_err(|e| crate::error::Error::Io(e))?
             {
                 let entry = entry.map_err(|e| crate::error::Error::Io(e))?;
                 let path = entry.path();
@@ -139,8 +138,8 @@ impl IgProject {
                     continue;
                 }
 
-                let raw_content = std::fs::read_to_string(&path)
-                    .map_err(|e| crate::error::Error::Io(e))?;
+                let raw_content =
+                    std::fs::read_to_string(&path).map_err(|e| crate::error::Error::Io(e))?;
 
                 // Strip IG Publisher Liquid template tags ({% include ... %})
                 let mut content: String = raw_content
@@ -236,7 +235,10 @@ impl IgProject {
 
     /// Get all resources of a given type
     pub fn resources_of_type(&self, resource_type: &str) -> &[Value] {
-        self.resources.get(resource_type).map(|v| v.as_slice()).unwrap_or(&[])
+        self.resources
+            .get(resource_type)
+            .map(|v| v.as_slice())
+            .unwrap_or(&[])
     }
 }
 

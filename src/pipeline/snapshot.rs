@@ -15,10 +15,24 @@ fn merge_element(snapshot: &mut Value, differential: &Value) {
 
     // Fields that can be overridden from differential
     let override_fields = [
-        "min", "max", "short", "definition", "comment", "requirements",
-        "mustSupport", "isModifier", "isSummary", "binding",
-        "type", "example", "minValue", "maxValue",
-        "maxLength", "constraint", "slicing", "sliceName",
+        "min",
+        "max",
+        "short",
+        "definition",
+        "comment",
+        "requirements",
+        "mustSupport",
+        "isModifier",
+        "isSummary",
+        "binding",
+        "type",
+        "example",
+        "minValue",
+        "maxValue",
+        "maxLength",
+        "constraint",
+        "slicing",
+        "sliceName",
     ];
 
     for field in &override_fields {
@@ -64,13 +78,16 @@ pub fn generate_all_snapshots(
 
     // Process in dependency order, accumulating snapshots so derived profiles
     // can find their IG-internal base
-    let mut processed: std::collections::HashMap<String, Value> =
-        std::collections::HashMap::new();
+    let mut processed: std::collections::HashMap<String, Value> = std::collections::HashMap::new();
     let mut result_sds = sds.clone();
 
     for idx in &order {
         let sd = &sds[*idx];
-        let url = sd.get("url").and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let url = sd
+            .get("url")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
 
         // Try to generate snapshot, looking in both packages and already-processed IG resources
         match generate_snapshot_with_local(sd, packages, &processed) {
@@ -86,7 +103,9 @@ pub fn generate_all_snapshots(
         }
     }
 
-    project.resources.insert("StructureDefinition".to_string(), result_sds);
+    project
+        .resources
+        .insert("StructureDefinition".to_string(), result_sds);
 
     tracing::info!("Snapshot generation complete");
     Ok(())
@@ -109,18 +128,18 @@ fn generate_snapshot_with_local(
     let base_sd = local_sds
         .get(base_url)
         .cloned()
-        .or_else(|| crate::pipeline::resolve::find_base_definition(packages, base_url).ok().flatten())
-        .ok_or_else(|| {
-            Error::Build(format!("Base StructureDefinition not found: {}", base_url))
-        })?;
+        .or_else(|| {
+            crate::pipeline::resolve::find_base_definition(packages, base_url)
+                .ok()
+                .flatten()
+        })
+        .ok_or_else(|| Error::Build(format!("Base StructureDefinition not found: {}", base_url)))?;
 
     let base_elements = base_sd
         .get("snapshot")
         .and_then(|s| s.get("element"))
         .and_then(|e| e.as_array())
-        .ok_or_else(|| {
-            Error::Build(format!("Base {} has no snapshot", base_url))
-        })?
+        .ok_or_else(|| Error::Build(format!("Base {} has no snapshot", base_url)))?
         .clone();
 
     let diff_elements = sd
@@ -151,11 +170,15 @@ fn generate_snapshot_with_local(
             for elem in &mut snapshot_elements {
                 if let Some(path_val) = elem.get("path").and_then(|v| v.as_str()) {
                     let new_path = path_val.replacen(&base_type, sd_type, 1);
-                    elem.as_object_mut().unwrap().insert("path".to_string(), Value::String(new_path));
+                    elem.as_object_mut()
+                        .unwrap()
+                        .insert("path".to_string(), Value::String(new_path));
                 }
                 if let Some(id_val) = elem.get("id").and_then(|v| v.as_str()) {
                     let new_id = id_val.replacen(&base_type, sd_type, 1);
-                    elem.as_object_mut().unwrap().insert("id".to_string(), Value::String(new_id));
+                    elem.as_object_mut()
+                        .unwrap()
+                        .insert("id".to_string(), Value::String(new_id));
                 }
             }
         }
@@ -198,9 +221,7 @@ fn generate_snapshot_with_local(
             // Insert after last element with same path (base + earlier slices)
             snapshot_elements
                 .iter()
-                .rposition(|e| {
-                    e.get("path").and_then(|v| v.as_str()) == Some(diff_path)
-                })
+                .rposition(|e| e.get("path").and_then(|v| v.as_str()) == Some(diff_path))
                 .map(|i| i + 1)
                 .unwrap_or(snapshot_elements.len())
         } else {

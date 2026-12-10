@@ -106,7 +106,9 @@ fn default_label(key: &str) -> &str {
 
         // Section hints
         "snapshot_hint" => "Complete list of all elements including inherited definitions.",
-        "differential_hint" => "This profile constrains the following elements from the base resource.",
+        "differential_hint" => {
+            "This profile constrains the following elements from the base resource."
+        }
 
         // Artifacts page
         "artifacts" => "Artifacts",
@@ -159,7 +161,9 @@ fn default_message(key: &str) -> &str {
         "min_not_integer" => "Element 'min' must be a non-negative integer",
         "max_invalid" => "Element 'max' must be a non-negative integer or '*', got '{value}'",
         "min_greater_than_max" => "min ({min}) cannot be greater than max ({max})",
-        "unresolved_valueset" => "Binding ValueSet '{url}' ({strength}) could not be resolved locally",
+        "unresolved_valueset" => {
+            "Binding ValueSet '{url}' ({strength}) could not be resolved locally"
+        }
         "code_not_found" => "Code '{code}' not found in CodeSystem '{system}'",
         _ => key,
     }

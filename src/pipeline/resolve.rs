@@ -53,7 +53,10 @@ impl ResolvedPackage {
     pub fn find_structure_definition(&self, url: &str) -> Result<Option<serde_json::Value>> {
         let index = self.load_index()?;
         for entry in &index {
-            let rt = entry.get("resourceType").and_then(|v| v.as_str()).unwrap_or("");
+            let rt = entry
+                .get("resourceType")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
             let entry_url = entry.get("url").and_then(|v| v.as_str()).unwrap_or("");
             if rt == "StructureDefinition" && entry_url == url {
                 if let Some(filename) = entry.get("filename").and_then(|v| v.as_str()) {
@@ -103,7 +106,8 @@ pub fn resolve_package(name: &str, version: &str) -> Result<ResolvedPackage> {
 
     let decoder = flate2::read::GzDecoder::new(&bytes[..]);
     let mut archive = tar::Archive::new(decoder);
-    archive.unpack(&package_dir)
+    archive
+        .unpack(&package_dir)
         .map_err(|e| Error::Build(format!("Failed to extract package: {}", e)))?;
 
     tracing::info!("Installed {}@{} to {:?}", name, version, package_dir);
